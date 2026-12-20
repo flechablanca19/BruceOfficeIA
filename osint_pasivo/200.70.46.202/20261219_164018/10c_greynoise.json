@@ -1,0 +1,12 @@
+# Fuente: GreyNoise Community API (pasivo)
+# URL: https://api.greynoise.io/v3/community/200.70.46.202
+# Fecha consulta: 2026-12-19T16:41:28Z
+# Comando: GET https://api.greynoise.io/v3/community/200.70.46.202
+# ---
+HTTP 404
+{
+    "ip": "200.70.46.202",
+    "noise": false,
+    "riot": false,
+    "message": "IP not observed scanning the internet."
+}

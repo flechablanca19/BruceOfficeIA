@@ -1,0 +1,17 @@
+# Fuente: ipinfo.io (pasivo)
+# URL: https://ipinfo.io/209.13.97.59/json
+# Fecha consulta: 2026-12-19T16:40:33Z
+# Comando: GET https://ipinfo.io/209.13.97.59/json
+# ---
+HTTP 200
+{
+  "ip": "209.13.97.59",
+  "city": "Dolores",
+  "region": "Buenos Aires",
+  "country": "AR",
+  "loc": "-36.3154,-57.6755",
+  "org": "AS10834 Telefonica de Argentina",
+  "postal": "7100",
+  "timezone": "America/Argentina/Buenos_Aires",
+  "readme": "https://ipinfo.io/missingauth"
+}

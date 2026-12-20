@@ -1,0 +1,7 @@
+# Fuente: Wayback Machine
+# URL: https://archive.org/wayback/available?url=209.13.97.59
+# Fecha consulta: 2026-12-19T16:03:42Z
+# Comando: GET https://archive.org/wayback/available?url=209.13.97.59
+# ---
+HTTP 200
+{"url": "209.13.97.59", "archived_snapshots": {}}

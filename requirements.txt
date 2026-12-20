@@ -1,0 +1,7 @@
+# BruceOfficeV1.0 — dependencias Python del flujo de pentest/informes/OSINT
+# Instalación local (sin sudo): python3 -m pip install --user -r requirements.txt
+jinja2>=3.1
+markdown>=3.5
+weasyprint>=60
+requests>=2.31
+dnspython>=2.4

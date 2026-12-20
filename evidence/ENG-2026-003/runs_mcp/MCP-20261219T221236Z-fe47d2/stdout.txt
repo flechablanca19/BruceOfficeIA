@@ -1,0 +1,15 @@
+Starting Nmap 7.991 ( https://nmap.org ) at 2026-12-19 17:12 -0500
+Nmap scan report for 209.13.97.59
+Host is up, received user-set (0.10s latency).
+
+PORT     STATE    SERVICE         REASON
+80/tcp   open     http            syn-ack
+7070/tcp open     realserver      syn-ack
+8080/tcp open     http-proxy      syn-ack
+8081/tcp open     blackice-icecap syn-ack
+8082/tcp open     blackice-alerts syn-ack
+8083/tcp open     us-srv          syn-ack
+8086/tcp open     d-s-n           syn-ack
+9090/tcp filtered zeus-admin      no-response
+
+Nmap done: 1 IP address (1 host up) scanned in 5.27 seconds

@@ -1,0 +1,16 @@
+# Fuente: LACNIC WHOIS + RIPEstat + AbuseIPDB + VirusTotal + RDAP
+# URL: https://rdap.lacnic.net/rdap/ip/209.13.97.59
+# Fecha consulta: 2026-12-19T16:03:25Z
+# Comando: whois -h whois.lacnic.net 209.13.97.59; GET https://stat.ripe.net/data/as-overview/data.json?resource=AS10834
+# ---
+Organización titular del rango: Telefonica de Argentina (ownerid AR-TEAR7-LACNIC), Buenos Aires, Argentina (C=AR).
+ASN: AS10834 — holder "AS10834 - Telefonica de Argentina".
+Clasificación: ISP / telecomunicaciones — AbuseIPDB: usageType "Fixed Line ISP", isp "Telefonica de Argentina", domain telefonica.com.ar.
+Rango: 209.13.0.0/16 (LACNIC, allocated). created 2001-01-09; changed 2010-04-12; leased=false.
+DNS autoritativos del rango: UL1.SATLINK.COM, UN1.SATLINK.COM (WHOIS LACNIC).
+Contacto abuse: nic-hdl TEA / correo público tasamail.ar@tmoviles.com.ar (datos públicos WHOIS).
+Reputación: AbuseIPDB 0; VirusTotal 0 maliciosos; OTX 0 pulsos; GreyNoise no observado.
+Notas:
+- No hay evidencia pasiva de CDN/cloud/proxy; perfil compatible con pool de ISP.
+- La IP no tiene PTR (rápida verificación inversa NXDOMAIN en 1.1.1.1/8.8.8.8).
+- Búsqueda web automatizada bloqueada (HTTP 402 / anti-bot); consulta manual recomendada en navegador.

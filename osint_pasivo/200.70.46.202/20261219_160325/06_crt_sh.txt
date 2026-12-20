@@ -1,0 +1,6 @@
+# Fuente: Certificate Transparency (crt.sh)
+# URL: https://crt.sh/?q=200.70.46.202&output=json
+# Fecha consulta: 2026-12-19T16:04:05Z
+# Comando: GET https://crt.sh/?q=200.70.46.202&output=json
+# ---
+sin datos en crt.sh (respuesta vacía)

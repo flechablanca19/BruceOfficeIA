@@ -1,0 +1,7 @@
+# Fuente: AlienVault OTX passive_dns
+# URL: https://otx.alienvault.com/api/v1/indicators/IPv4/209.13.97.59/passive_dns
+# Fecha consulta: 2026-12-19T16:40:36Z
+# Comando: GET https://otx.alienvault.com/api/v1/indicators/IPv4/209.13.97.59/passive_dns
+# ---
+HTTP 403
+{"detail": "Authentication required"}

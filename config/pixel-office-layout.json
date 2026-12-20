@@ -1,0 +1,134 @@
+{
+  "office": {
+    "name": "RED TEAM HQ — BUNKER 01",
+    "theme": "cyberpunk-hacker-dark",
+    "grid": {
+      "width": 24,
+      "height": 16,
+      "tileSize": 32
+    },
+    "palette": {
+      "floor": "#0d1117",
+      "walls": "#161b22",
+      "accentPrimary": "#ef4444",
+      "accentSecondary": "#22c55e",
+      "ambientLighting": "low-neon-red"
+    }
+  },
+  "zones": [
+    {
+      "id": "command-center",
+      "label": "Centro de Mando",
+      "bounds": { "x": 1, "y": 1, "w": 8, "h": 6 },
+      "props": ["holo-map-table", "wall-screen-global-threats", "coffee-machine"]
+    },
+    {
+      "id": "server-room",
+      "label": "Sala de Servidores & Kali Cluster",
+      "bounds": { "x": 17, "y": 1, "w": 6, "h": 7 },
+      "props": [
+        "server-rack-kali-mcp",
+        "server-rack-proxmox-lab",
+        "server-rack-sqlite-vault",
+        "firewall-led-panel",
+        "cooling-unit",
+        "glass-security-door"
+      ]
+    },
+    {
+      "id": "ops-floor",
+      "label": "Piso de Operaciones Ofensivas",
+      "bounds": { "x": 1, "y": 8, "w": 15, "h": 7 },
+      "props": ["whiteboard-attack-graph", "cable-trays", "status-ticker-display"]
+    },
+    {
+      "id": "intel-reporting-lab",
+      "label": "Laboratorio de Inteligencia y Reportes",
+      "bounds": { "x": 17, "y": 9, "w": 6, "h": 6 },
+      "props": ["evidence-locker", "printer-classified", "cvss-board"]
+    }
+  ],
+  "workstations": [
+    {
+      "agentId": "admin-general",
+      "name": "Administrador General",
+      "zone": "command-center",
+      "position": { "x": 4, "y": 3 },
+      "deskType": "executive-triple-monitor",
+      "badgeColor": "#ef4444",
+      "idleAction": "reviewing-ops-board"
+    },
+    {
+      "agentId": "pentester",
+      "name": "Ingeniero Pentester",
+      "zone": "ops-floor",
+      "position": { "x": 3, "y": 10 },
+      "deskType": "hacker-quad-monitor-kali",
+      "badgeColor": "#dc2626",
+      "idleAction": "monitoring-terminal"
+    },
+    {
+      "agentId": "sec-engineer",
+      "name": "Ingeniero en Ciberseguridad",
+      "zone": "ops-floor",
+      "position": { "x": 7, "y": 10 },
+      "deskType": "dual-monitor-siem",
+      "badgeColor": "#f97316",
+      "idleAction": "auditing-controls"
+    },
+    {
+      "agentId": "sys-engineer",
+      "name": "Ingeniero en Sistemas",
+      "zone": "server-room",
+      "position": { "x": 18, "y": 5 },
+      "deskType": "rack-console-crashcart",
+      "badgeColor": "#3b82f6",
+      "idleAction": "checking-server-leds"
+    },
+    {
+      "agentId": "dev-engineer",
+      "name": "Ingeniero en Desarrollo",
+      "zone": "ops-floor",
+      "position": { "x": 11, "y": 10 },
+      "deskType": "ultrawide-code-station",
+      "badgeColor": "#10b981",
+      "idleAction": "coding-scripts"
+    },
+    {
+      "agentId": "db-engineer",
+      "name": "Ingeniero en Bases de Datos",
+      "zone": "ops-floor",
+      "position": { "x": 3, "y": 13 },
+      "deskType": "dual-monitor-schema",
+      "badgeColor": "#06b6d4",
+      "idleAction": "querying-sqlite"
+    },
+    {
+      "agentId": "soceng-engineer",
+      "name": "Ingeniero en Ingeniería Social",
+      "zone": "ops-floor",
+      "position": { "x": 7, "y": 13 },
+      "deskType": "osint-dual-monitor",
+      "badgeColor": "#a855f7",
+      "idleAction": "mapping-osint"
+    },
+    {
+      "agentId": "prompt-engineer",
+      "name": "Ingeniero en Prompts",
+      "zone": "ops-floor",
+      "position": { "x": 11, "y": 13 },
+      "deskType": "ai-tuning-console",
+      "badgeColor": "#eab308",
+      "idleAction": "optimizing-agents"
+    },
+    {
+      "agentId": "report-engineer",
+      "name": "Ingeniero en Reportes",
+      "zone": "intel-reporting-lab",
+      "position": { "x": 19, "y": 11 },
+      "deskType": "editorial-dual-monitor",
+      "badgeColor": "#f43f5e",
+      "idleAction": "compiling-pdf"
+    }
+  ]
+}

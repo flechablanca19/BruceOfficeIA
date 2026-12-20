@@ -1,0 +1,169 @@
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from bruce_lib import check_scope, target_matches_asset  # noqa: E402
+from cvss_util import cvss31_base_score, severity_from_score  # noqa: E402
+from parse_tools import parse_gobuster, parse_headers, parse_nikto  # noqa: E402
+from validate_report import validate  # noqa: E402
+
+
+class TestCVSS(unittest.TestCase):
+    def test_known_vectors(self):
+        self.assertEqual(cvss31_base_score("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"), 9.8)
+        self.assertEqual(cvss31_base_score("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"), 7.5)
+        self.assertEqual(cvss31_base_score("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L"), 7.3)
+        self.assertEqual(cvss31_base_score("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"), 5.3)
+        self.assertEqual(cvss31_base_score("CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N"), 3.7)
+        self.assertEqual(cvss31_base_score("CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N"), 6.1)
+
+    def test_invalid(self):
+        with self.assertRaises(ValueError):
+            cvss31_base_score("AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H")
+        with self.assertRaises(ValueError):
+            cvss31_base_score("CVSS:3.1/AV:N/AC:L")
+
+    def test_severity(self):
+        self.assertEqual(severity_from_score(9.8), "Critical")
+        self.assertEqual(severity_from_score(7.3), "High")
+        self.assertEqual(severity_from_score(5.3), "Medium")
+        self.assertEqual(severity_from_score(3.7), "Low")
+        self.assertEqual(severity_from_score(0.0), "Info")
+
+
+class TestScope(unittest.TestCase):
+    def test_target_matches(self):
+        self.assertTrue(target_matches_asset("209.13.97.59", "209.13.97.59", "ip"))
+        self.assertTrue(target_matches_asset("209.13.97.59", "209.13.97.0/24", "network"))
+        self.assertFalse(target_matches_asset("209.13.97.60", "209.13.97.59", "ip"))
+        self.assertTrue(target_matches_asset("https://app.lab.local/login", "app.lab.local", "webapp"))
+        self.assertTrue(target_matches_asset("sub.app.lab.local", "app.lab.local", "domain"))
+        self.assertFalse(target_matches_asset("evil-app.lab.local", "app.lab.local", "domain"))
+        self.assertFalse(target_matches_asset("127.0.0.1", "209.13.97.59", "ip"))
+        self.assertFalse(target_matches_asset("", "209.13.97.59", "ip"))
+        self.assertFalse(target_matches_asset("not-an-ip-or-domain/xx", "app.lab.local", "webapp"))
+
+    def test_check_scope_db(self):
+        with tempfile.TemporaryDirectory() as td:
+            db = Path(td) / "test.db"
+            conn = sqlite3.connect(db)
+            conn.executescript((ROOT / "db" / "schema.sql").read_text(encoding="utf-8"))
+            conn.execute(
+                "INSERT INTO engagements (code, client_name, start_date) VALUES ('ENG-T', 'Test', '2026-01-01')"
+            )
+            conn.execute(
+                "INSERT INTO assets (engagement_id, identifier, asset_type) VALUES (1, '10.0.0.0/24', 'network')"
+            )
+            conn.commit()
+            conn.close()
+
+            conn = sqlite3.connect(db)
+            conn.row_factory = sqlite3.Row
+            self.assertTrue(check_scope(conn, "ENG-T", "10.0.0.5")["allowed"])
+            self.assertFalse(check_scope(conn, "ENG-T", "10.0.1.5")["allowed"])
+            conn.close()
+
+
+class TestParsers(unittest.TestCase):
+    def test_gobuster(self):
+        text = "/prueba/ (Status: 200) [Size: 969]\n/admin (Status: 403) [Size: 310]\nhttp://x/y (Status: 301) [Size: 0] [--> http://x/\n"
+        out = parse_gobuster(text)
+        self.assertEqual(out["count"], 3)
+        self.assertEqual(out["by_status"]["200"], 1)
+        self.assertEqual(out["entries"][1]["status"], 403)
+
+    def test_headers(self):
+        text = "HTTP/1.1 200 OK\r\nServer: Apache/2.2.11\r\nX-Powered-By: PHP/5.2.9\r\n\r\n"
+        out = parse_headers(text)
+        self.assertEqual(out["count"], 1)
+        self.assertEqual(out["responses"][0]["status"], 200)
+        self.assertIn("content-security-policy", out["responses"][0]["missing_security_headers"])
+        self.assertNotIn("server", [h for h in out["responses"][0]["missing_security_headers"]])
+
+    def test_nikto(self):
+        text = (
+            "+ Target IP:          209.13.97.59\n"
+            "+ Target Port:        80\n"
+            "+ Server: Apache/2.2.11\n"
+            "+ /prueba/: Directory indexing found.\n"
+            "+ OSVDB-877: /: TRACE Method Is Active. CVE-2003-1418\n"
+        )
+        out = parse_nikto(text)
+        self.assertEqual(out["target"].get("ip"), "209.13.97.59")
+        self.assertEqual(out["server"], "Apache/2.2.11")
+        self.assertGreaterEqual(out["record_count"], 2)
+        refs = [r for r in out["records"] if r["references"]]
+        self.assertTrue(any("CVE-2003-1418" in r["references"] for r in refs))
+
+
+class TestValidator(unittest.TestCase):
+    GOOD = """# Informe
+
+## 1. Resumen Ejecutivo
+texto
+
+## 2. Alcance y Metodología
+texto
+
+## 3. Matriz Resumen de Hallazgos
+| ID | Título |
+| --- | --- |
+| FND-2026-003 | X |
+
+## 4. Detalle Técnico de Hallazgos
+- **Severidad:** High | **CVSS v3.1:** 7.3 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L`)
+
+## 5. Plan de Remediación Priorizado
+texto
+
+## 6. Índice de Evidencias
+texto
+
+## 7. Limitaciones y Exclusiones
+texto
+
+## 8. Anexo — Registros de contexto
+texto
+
+## 9. Historial de Versiones
+texto
+"""
+
+    def _validate_text(self, text):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "r.md"
+            p.write_text(text, encoding="utf-8")
+            return validate(p)
+
+    def test_valid_report(self):
+        res = self._validate_text(self.GOOD)
+        self.assertTrue(res["ok"], res)
+        self.assertEqual(res["cvss_pairs_checked"], 1)
+
+    def test_cvss_mismatch(self):
+        bad = self.GOOD.replace("**CVSS v3.1:** 7.3", "**CVSS v3.1:** 9.9")
+        res = self._validate_text(bad)
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("CVSS incoherente" in e for e in res["errors"]))
+
+    def test_secret_and_internal_path(self):
+        fake_token = "sk-or-" + "abcdefghijklmnopqrstuvwxyz012345"
+        bad = self.GOOD + f"\n{fake_token}\n/home/kali/scan.txt\n"
+        res = self._validate_text(bad)
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("secreto" in e.lower() for e in res["errors"]))
+        self.assertTrue(any("Ruta interna" in e for e in res["errors"]))
+
+    def test_missing_section_and_unresolved(self):
+        bad = self.GOOD.replace("## 9. Historial de Versiones", "## Historial") + "\n{{ pendiente }}\n"
+        res = self._validate_text(bad)
+        self.assertFalse(res["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()

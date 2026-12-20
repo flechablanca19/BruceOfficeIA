@@ -1,0 +1,24 @@
+# Fuente: Búsquedas web / dorks (pasivo, terceros)
+# URL: https://www.bing.com/search ; https://lite.duckduckgo.com/lite/
+# Fecha consulta: 2026-12-19T16:40:37Z
+# Comando: consultas exactas: "209.13.97.59"
+# ---
+
+== Bing ==
+HTTP 200 | resultados devueltos: 10 (se listan títulos; se verificó que NINGUNO referencia la IP en su contenido, son resultados por fragmentos de la consulta)
+- I.S.F.D.y T. Nº 209 "Ceferino Namuncurá" - INFD | https://www.bing.com/ck/a?!&amp;&amp;p=ee8b795918f8daa425d7dc35e00295884e30a0d48e9660ab7af130548045f2f2JmltdHM9MTc5NzYzO
+- Tipo 209 - Wikipedia, la enciclopedia libre | https://www.bing.com/ck/a?!&amp;&amp;p=8f633ee6f78655ff43a45f348c662b473e56947ab60017de3dd7230ad2fa7bdeJmltdHM9MTc5NzYzO
+- Ley de contrato de trabajo Artículo 209. Aviso al empleado | https://www.bing.com/ck/a?!&amp;&amp;p=15ee10a119eb9ac4cd045ad19f829eb043d1a2b3f9a0808cef6229a9461d85b6JmltdHM9MTc5NzYzO
+- I.S.F.D.y T. Nº 209 "Ceferino Namuncurá" [Validación de usuario] - INFD | https://www.bing.com/ck/a?!&amp;&amp;p=757cff7d4dcd4afe0c51893a03cd433f34e6b638dd1cc9a45d24adefb7f9602eJmltdHM9MTc5NzYzO
+- 209 (number) - Wikipedia | https://www.bing.com/ck/a?!&amp;&amp;p=413145e1dbc3854e41844cbbe658946690c73bc71492665ebd7b004996850773JmltdHM9MTc5NzYzO
+- Linea Personal - 209 [Lyric Video] - YouTube | https://www.bing.com/ck/a?!&amp;&amp;p=c4ab1b9b091961ddf3091f59d812c52b5b58dfb379d9650b039f53bc391ce31aJmltdHM9MTc5NzYzO
+- Art. 209 Código Procesal Civil y Comercial de la Nación … | https://www.bing.com/ck/a?!&amp;&amp;p=b0a100a833ee3efc4d7a9fef6161f01a7b3a8019cf6d5e39812b4372df64e69cJmltdHM9MTc5NzYzO
+- Art. 209 LCT: aviso de enfermedad al empleador | https://www.bing.com/ck/a?!&amp;&amp;p=462fd34a90b237f0d7108cc79515b14a01ffe19286c8c7c8dd9a0e1502d0b78cJmltdHM9MTc5NzYzO
+- JR東日本209系電車 - Wikipedia | https://www.bing.com/ck/a?!&amp;&amp;p=b35562c8ff187684c0a8f9f3f295d5b1dcfbce74f335ecd545e0d53e1b552defJmltdHM9MTc5NzYzO
+- 209 - YouTube | https://www.bing.com/ck/a?!&amp;&amp;p=69690fce87dcf450f8afc2dc0bf0e77b5967c735c4d4ed94a511a6dbfe393268JmltdHM9MTc5NzYzO
+
+== DuckDuckGo Lite ==
+HTTP 202 | enlaces de resultado extraídos: 0
+(sin resultados)
+
+Conclusión: sin indexación relevante del activo en los motores consultados; consulta manual en navegador no requerida como bloqueante.

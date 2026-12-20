@@ -1,0 +1,20 @@
+# Fuente: LACNIC WHOIS + RIPEstat + AbuseIPDB + VirusTotal + RDAP
+# URL: https://rdap.lacnic.net/rdap/ip/200.70.46.202
+# Fecha consulta: 2026-12-19T16:03:56Z
+# Comando: whois -h whois.lacnic.net 200.70.46.202; GET https://stat.ripe.net/data/as-overview/data.json?resource=AS10834
+# ---
+Organización titular del rango: Telefonica de Argentina (ownerid AR-TEAR7-LACNIC), Buenos Aires, Argentina (C=AR).
+ASN: AS10834 — holder "AS10834 - Telefonica de Argentina".
+Clasificación: ISP / telecomunicaciones — AbuseIPDB: usageType "Fixed Line ISP", isp "Telefonica de Argentina", domain telefonica.com.ar.
+Rango: 200.70.0.0/16 (LACNIC, allocated). created 2001-04-24; changed 2010-04-12; leased=false.
+DNS autoritativos del rango: NUSTAL05.ADVANCE.COM.AR, NUSTAL08.ADVANCE.COM.AR (WHOIS LACNIC).
+Contacto abuse: nic-hdl TEA / correo público tasamail.ar@tmoviles.com.ar (datos públicos WHOIS).
+Reputación: AbuseIPDB 0; VirusTotal 0 maliciosos; OTX 0 pulsos; GreyNoise no observado.
+Certificado HTTPS reportado por VirusTotal (no verificado):
+- CN=ARSA; O=AGUAS RIONEGRINAS; OU=Subgerencia Sistemas; L=VIEDMA; ST=RIO NEGRO; C=AR; email admin@aguasrionegrinas.com.ar.
+- Emisor = mismo sujeto (autofirmado, tag "self-signed"); SHA-256 RSA; validez 2019-09-27 15:18:16 → 2029-09-27 15:18:16.
+- Interpretación: probable equipo/servicio web asociado a Aguas Rionegrinas S.A. detrás de una IP de pool Telefónica (no verificado).
+Notas:
+- PTR: host202.advance.com.ar ("Advance" es marca de servicios de Telefónica Argentina).
+- No hay evidencia pasiva de CDN/cloud/proxy; perfil compatible con pool de ISP.
+- Búsqueda web automatizada bloqueada (HTTP 402 / anti-bot); consulta manual recomendada en navegador.

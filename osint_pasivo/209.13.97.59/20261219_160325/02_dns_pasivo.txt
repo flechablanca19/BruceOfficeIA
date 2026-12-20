@@ -1,0 +1,9 @@
+# Fuente: DNS inverso vía resolvers públicos (1.1.1.1 / 8.8.8.8)
+# URL: dig -x 209.13.97.59 @1.1.1.1 +short
+# Fecha consulta: 2026-12-19T16:03:28Z
+# Comando: dig -x 209.13.97.59 @1.1.1.1 +short ; dig -x 209.13.97.59 @8.8.8.8 +short
+# ---
+[1.1.1.1]
+(sin PTR / vacío)
+[8.8.8.8]
+(sin PTR / vacío)

@@ -1,0 +1,9 @@
+# comandos_ejecutados.log suplementario (OSINT pasivo)
+2026-12-19T16:40:18Z | GET https://crt.sh/?q=209.13.97.59&output=json | http=502
+2026-12-19T16:40:19Z | GET http://web.archive.org/cdx/search/cdx?url=209.13.97.59&output=json&limit=50 | http=200
+2026-12-19T16:40:21Z | GET https://freeapi.robtex.com/ipquery/209.13.97.59 | http=200
+2026-12-19T16:40:33Z | GET https://ipinfo.io/209.13.97.59/json | http=200
+2026-12-19T16:40:33Z | GET https://urlscan.io/api/v1/search/?q=ip:209.13.97.59 | http=200
+2026-12-19T16:40:35Z | GET https://api.greynoise.io/v3/community/209.13.97.59 | http=404
+2026-12-19T16:40:36Z | GET https://otx.alienvault.com/api/v1/indicators/IPv4/209.13.97.59/passive_dns | http=403
+2026-12-19T16:40:37Z | GET bing/ddg lite para "209.13.97.59" | http=200/202

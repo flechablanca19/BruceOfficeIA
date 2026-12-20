@@ -1,0 +1,7 @@
+# Fuente: Robtex free API (pasivo)
+# URL: https://freeapi.robtex.com/ipquery/209.13.97.59
+# Fecha consulta: 2026-12-19T16:40:21Z
+# Comando: GET https://freeapi.robtex.com/ipquery/209.13.97.59
+# ---
+HTTP 200
+{"status":"ok","city":"Buenos Aires","country":"AR","as":10834,"bgproute":"209.13.97.0/24","asname":"AS10834","asdesc":"TELEFONICA-ARGENTINA","whoisdesc":"LACNIC generated autnum for Telefonica de Argentina","routedesc":"Telefonica Empresas"}

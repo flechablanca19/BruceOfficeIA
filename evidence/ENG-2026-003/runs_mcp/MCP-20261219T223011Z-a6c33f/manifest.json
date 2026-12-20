@@ -1,0 +1,34 @@
+{
+  "manifest_version": 1,
+  "run_id": "MCP-20261219T223011Z-a6c33f",
+  "meta": {
+    "run_id": "MCP-20261219T223011Z-a6c33f",
+    "engagement": "ENG-2026-003",
+    "auth_code": "AUTH-20261219-0a3970",
+    "target": "200.70.46.202",
+    "tool": "nmap",
+    "transport": "kali-linux MCP (SSH 192.168.68.105) -> /api/tools/nmap",
+    "started_at": "2026-12-19T22:30:11Z",
+    "finished_at": "2026-12-19T22:30:11Z",
+    "exit_code": 0,
+    "note": "MCP pasada 1 filtered (Kali VM)",
+    "stdout_bytes": 443,
+    "stderr_bytes": 0,
+    "secret_pattern_warnings": 0,
+    "scope_manifest_version": 6
+  },
+  "files": {
+    "stdout.txt": {
+      "sha256": "ba647448c0f1763a51a0c55761d6d0966102a75be1ef7bad0e74af2da4d0113e",
+      "size": 443
+    },
+    "stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "meta.json": {
+      "sha256": "b4c5de036b5b0033414164c915d4fa8cbbf66145c3a443975706f4bd0298d48a",
+      "size": 487
+    }
+  }
+}

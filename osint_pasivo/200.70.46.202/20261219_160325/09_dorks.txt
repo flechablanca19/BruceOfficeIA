@@ -1,0 +1,17 @@
+# Fuente: Motores de búsqueda / Google dorks
+# URL: https://html.duckduckgo.com/html/?q=%22200.70.46.202%22
+# Fecha consulta: 2026-12-19T16:08:00Z
+# Comando: GET https://html.duckduckgo.com/html/?q=... (intento); búsqueda manual recomendada
+# ---
+Consultas planificadas:
+- "200.70.46.202"
+- inurl:200.70.46.202
+- site:200.70.46.202
+- filetype:pdf 200.70.46.202
+- ext:env | ext:sql | ext:bak 200.70.46.202
+- "advance.com.ar" "200.70.46.202"
+- "aguasrionegrinas.com.ar" "ARSA"
+Resultado del intento automatizado:
+- Proveedor de búsqueda del entorno: HTTP 402 (no disponible).
+- DuckDuckGo HTML: HTTP 202 (página anti-bot, sin resultados extraíbles).
+Conclusión: sin datos; consulta manual recomendada. No se envió tráfico a la IP objetivo.

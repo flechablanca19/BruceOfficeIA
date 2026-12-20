@@ -1,0 +1,13 @@
+# Fuente: Certificate Transparency (crt.sh) — reintento
+# URL: https://crt.sh/?q=200.70.46.202&output=json
+# Fecha consulta: 2026-12-19T16:42:00Z
+# Comando: GET https://crt.sh/?q=200.70.46.202&output=json
+# ---
+HTTP 502: <html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+

@@ -1,0 +1,13 @@
+# comandos_ejecutados.log suplementario (OSINT pasivo)
+2026-12-19T16:40:39Z | GET https://crt.sh/?q=200.70.46.202&output=json | http=None
+2026-12-19T16:41:19Z | GET http://web.archive.org/cdx/search/cdx?url=200.70.46.202&output=json&limit=50 | http=200
+2026-12-19T16:41:24Z | GET https://freeapi.robtex.com/ipquery/200.70.46.202 | http=200
+2026-12-19T16:41:26Z | GET https://ipinfo.io/200.70.46.202/json | http=200
+2026-12-19T16:41:27Z | GET https://urlscan.io/api/v1/search/?q=ip:200.70.46.202 | http=200
+2026-12-19T16:41:28Z | GET https://api.greynoise.io/v3/community/200.70.46.202 | http=404
+2026-12-19T16:41:29Z | GET https://otx.alienvault.com/api/v1/indicators/IPv4/200.70.46.202/passive_dns | http=403
+2026-12-19T16:41:31Z | GET bing/ddg lite para "200.70.46.202" | http=200/202
+2026-12-19T16:41:33Z | GET DoH A aguasrionegrinas.com.ar | http=200
+2026-12-19T16:41:33Z | GET DoH MX aguasrionegrinas.com.ar | http=200
+2026-12-19T16:41:33Z | GET DoH TXT aguasrionegrinas.com.ar | http=200
+2026-12-19T16:41:33Z | GET DoH NS aguasrionegrinas.com.ar | http=200

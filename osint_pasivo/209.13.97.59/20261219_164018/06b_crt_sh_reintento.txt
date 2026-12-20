@@ -1,0 +1,18 @@
+# Fuente: Certificate Transparency (crt.sh) — reintento
+# URL: https://crt.sh/?q=209.13.97.59&output=json
+# Fecha consulta: 2026-12-19T16:40:18Z
+# Comando: GET https://crt.sh/?q=209.13.97.59&output=json
+# ---
+HTTP 502: <html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+<!-- a padding to disable MSIE and Chrome friendly error page -->
+<!-- a padding to disable MSIE and Chrome friendly error page -->
+<!-- a padding to disable MSIE and Chrome friendly error page -->
+<!-- a padding to disable MSIE and Chrome friendly error page -->
+<!-- a padding to disable MSIE and Chrome friendly error page -->
+<!-- a padding to disable MSIE and Chrome friendly error page -->

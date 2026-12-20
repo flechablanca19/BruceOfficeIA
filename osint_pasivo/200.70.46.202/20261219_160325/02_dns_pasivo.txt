@@ -1,0 +1,9 @@
+# Fuente: DNS inverso vía resolvers públicos (1.1.1.1 / 8.8.8.8)
+# URL: dig -x 200.70.46.202 @1.1.1.1 +short
+# Fecha consulta: 2026-12-19T16:04:00Z
+# Comando: dig -x 200.70.46.202 @1.1.1.1 +short ; dig -x 200.70.46.202 @8.8.8.8 +short
+# ---
+[1.1.1.1]
+host202.advance.com.ar.
+[8.8.8.8]
+host202.advance.com.ar.

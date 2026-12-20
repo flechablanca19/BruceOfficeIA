@@ -1,0 +1,18 @@
+# Fuente: ipinfo.io (pasivo)
+# URL: https://ipinfo.io/200.70.46.202/json
+# Fecha consulta: 2026-12-19T16:41:26Z
+# Comando: GET https://ipinfo.io/200.70.46.202/json
+# ---
+HTTP 200
+{
+  "ip": "200.70.46.202",
+  "hostname": "host202.advance.com.ar",
+  "city": "San Luis",
+  "region": "San Luis",
+  "country": "AR",
+  "loc": "-33.2914,-66.3247",
+  "org": "AS10834 Telefonica de Argentina",
+  "postal": "5700",
+  "timezone": "America/Argentina/San_Luis",
+  "readme": "https://ipinfo.io/missingauth"
+}

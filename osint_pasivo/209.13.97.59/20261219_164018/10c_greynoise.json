@@ -1,0 +1,12 @@
+# Fuente: GreyNoise Community API (pasivo)
+# URL: https://api.greynoise.io/v3/community/209.13.97.59
+# Fecha consulta: 2026-12-19T16:40:35Z
+# Comando: GET https://api.greynoise.io/v3/community/209.13.97.59
+# ---
+HTTP 404
+{
+    "ip": "209.13.97.59",
+    "noise": false,
+    "riot": false,
+    "message": "IP not observed scanning the internet."
+}

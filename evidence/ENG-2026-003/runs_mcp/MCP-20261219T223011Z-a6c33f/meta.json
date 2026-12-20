@@ -1,0 +1,16 @@
+{
+  "run_id": "MCP-20261219T223011Z-a6c33f",
+  "engagement": "ENG-2026-003",
+  "auth_code": "AUTH-20261219-0a3970",
+  "target": "200.70.46.202",
+  "tool": "nmap",
+  "transport": "kali-linux MCP (SSH 192.168.68.105) -> /api/tools/nmap",
+  "started_at": "2026-12-19T22:30:11Z",
+  "finished_at": "2026-12-19T22:30:11Z",
+  "exit_code": 0,
+  "note": "MCP pasada 1 filtered (Kali VM)",
+  "stdout_bytes": 443,
+  "stderr_bytes": 0,
+  "secret_pattern_warnings": 0,
+  "scope_manifest_version": 6
+}
