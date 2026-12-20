@@ -28,6 +28,7 @@ fuentes abiertas (OSINT pasivo) e informes reproducibles en Markdown y PDF.
 
 ```text
 BruceOfficeV1.0/
+├── .github/workflows/      # CI (quality.sh en Python 3.11/3.13)
 ├── agents/                 # System prompts de los 9 agentes (ver docs/AGENTS.md)
 ├── bridge/                 # Puente OpenAI-compatible OpenWebUI ↔ OpenCode (Node.js)
 ├── config/                 # Configuración local (layout Pixel Office; secretos ignorados)
@@ -43,6 +44,7 @@ BruceOfficeV1.0/
 ├── reports/                # Informes generados md/pdf/.sha256 (ignorada por git)
 ├── backups/                # Respaldos cifrados (ignorada por git)
 ├── requirements.txt        # Dependencias Python
+├── requirements-dev.txt    # Herramientas de calidad (ruff, black, mypy)
 ├── pyproject.toml          # Metadatos y configuración de herramientas (ruff/black/mypy/pytest)
 └── .env / .env.example     # Variables de entorno locales / plantilla
 ```
@@ -83,7 +85,7 @@ define 12 tablas; las migraciones son aditivas e idempotentes
   `import_nmap.py`, `cvss_util.py`.
 - **OSINT pasivo:** `osint_collect.py`, `generate_osint_report.py`.
 - **Informes:** `generate_report.py`, `validate_report.py`, `prune_reports.py`.
-- **Operación y mantenimiento:** `setup.sh`, `init_db.py`, `migrate_db.py`,
+- **Operación y mantenimiento:** `setup.sh`, `quality.sh`, `init_db.py`, `migrate_db.py`,
   `close_engagement.py`, `backup_workspace.sh`, `prune_backups.sh`,
   `secret_scan.sh`, `set_openrouter_key.sh`.
 

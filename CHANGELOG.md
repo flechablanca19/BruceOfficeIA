@@ -6,6 +6,12 @@ versionado [SemVer](https://semver.org/lang/es/).
 ## [1.0.0] — 2026-12-20
 
 ### Añadido
+- Script `scripts/quality.sh` (validaciones base + `ruff`/`black --check`/`mypy`,
+  con `--require-lint`, `--no-lint`, `--lint-only` y soporte `QUALITY_BIN`).
+- `requirements-dev.txt` con versiones fijadas de las herramientas de calidad.
+- Workflow CI `.github/workflows/ci.yml` (Python 3.11 y 3.13) que ejecuta
+  `scripts/quality.sh --require-lint`.
+- Flag `--lint` en `scripts/setup.sh`; `--test` ahora delega en `scripts/quality.sh`.
 - Documentación integral: `docs/ARCHITECTURE.md`, `docs/DATABASE.md`,
   `docs/SCRIPTS.md`, `docs/AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`,
   `CHANGELOG.md` y `LICENSE` (MIT).

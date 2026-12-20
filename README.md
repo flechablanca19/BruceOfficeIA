@@ -12,7 +12,8 @@ referencias CVE, OSINT pasivo e informes reproducibles en Markdown/PDF.
 ## Inicio rápido
 
 ```bash
-./scripts/setup.sh --no-pip --test     # verificaciones base y estado de la BD
+./scripts/setup.sh --no-pip --test     # bootstrap + validaciones base
+./scripts/quality.sh                   # validaciones + lint (si está instalado)
 python3 -m unittest discover -s tests  # pruebas unitarias
 bash scripts/secret_scan.sh            # escaneo de secretos (no imprime valores)
 python3 scripts/verify_evidence.py --code ENG-2026-002
@@ -89,6 +90,22 @@ Procedimiento completo en [`docs/OPERACIONES.md`](docs/OPERACIONES.md).
 bash scripts/prune_backups.sh --apply
 python3 scripts/prune_reports.py --apply
 ```
+
+## Calidad
+
+`scripts/quality.sh` ejecuta `py_compile`, pruebas unitarias, escaneo de secretos,
+`node --check` (si hay Node) y, si están disponibles, `ruff`, `black --check` y
+`mypy` (configurados en `pyproject.toml`). CI lo ejecuta en
+`.github/workflows/ci.yml` sobre Python 3.11 y 3.13.
+
+```bash
+python3 -m pip install -r requirements-dev.txt   # o vía venv: uv pip install ...
+./scripts/quality.sh --require-lint
+./scripts/setup.sh --no-pip --test --lint        # bootstrap + todo
+```
+
+Si las herramientas están en un venv, apunta a sus binarios con
+`QUALITY_BIN=.venv/bin ./scripts/quality.sh --require-lint`.
 
 ## Seguridad
 

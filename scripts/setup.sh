@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Bootstrap seguro del workspace BruceOfficeV1.0 (no regenera ni sobrescribe código).
 # Uso:
-#   ./scripts/setup.sh [--with-mcp] [--no-pip] [--test]
+#   ./scripts/setup.sh [--with-mcp] [--no-pip] [--test] [--lint]
 #
 #   --with-mcp  Registra el MCP kali-linux en ~/.config/opencode/opencode.json (opt-in;
 #               modifica configuración global del usuario).
 #   --no-pip    No intenta instalar requirements.txt (solo verifica imports).
-#   --test      Ejecuta tests unitarios y escaneo de secretos al finalizar.
+#   --test      Ejecuta validaciones base (py_compile, tests unitarios, secretos).
+#   --lint      Ejecuta análisis estático (ruff, black, mypy); requiere herramientas.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,12 +16,14 @@ cd "$REPO_ROOT"
 WITH_MCP=0
 SKIP_PIP=0
 RUN_TESTS=0
+RUN_LINT=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --with-mcp) WITH_MCP=1; shift ;;
     --no-pip) SKIP_PIP=1; shift ;;
     --test) RUN_TESTS=1; shift ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    --lint) RUN_LINT=1; shift ;;
+    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
     *) echo "[ERROR] Opción desconocida: $1" >&2; exit 2 ;;
   esac
 done
@@ -99,8 +102,10 @@ else
 fi
 
 if [[ "$RUN_TESTS" -eq 1 ]]; then
-  python3 -m unittest discover -s tests
-  bash scripts/secret_scan.sh
+  bash scripts/quality.sh --no-lint
+fi
+if [[ "$RUN_LINT" -eq 1 ]]; then
+  bash scripts/quality.sh --lint-only --require-lint
 fi
 
 echo ""

@@ -1,0 +1,6 @@
+# Herramientas de desarrollo (lint, formato y tipado estático)
+# Instalación local: python3 -m pip install --user -r requirements-dev.txt
+# o en un venv temporal: uv venv .venv && uv pip install --python .venv/bin/python -r requirements-dev.txt
+ruff==0.17.8
+black==26.12.0
+mypy==2.5.0

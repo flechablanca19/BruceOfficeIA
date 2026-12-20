@@ -13,6 +13,14 @@ python3 -m pip install --user -r requirements.txt
 ./scripts/setup.sh --no-pip --test
 ```
 
+Herramientas de calidad (opcional pero recomendado antes de un PR):
+
+```bash
+python3 -m pip install --user -r requirements-dev.txt
+# alternativa aislada si pip --user está bloqueado (PEP 668):
+# uv venv .venv && uv pip install --python .venv/bin/python -r requirements-dev.txt
+```
+
 Requisitos: Python ≥ 3.11 (desarrollado y probado en 3.13), Bash, Node.js ≥ 18
 (solo para `bridge/`), SQLite 3. Sin dependencias globales obligatorias.
 
@@ -60,19 +68,27 @@ chore(deps): actualiza weasyprint
 ## 4. Comprobaciones obligatorias
 
 ```bash
+./scripts/quality.sh --require-lint
+```
+
+El script ejecuta `py_compile`, `unittest`, `secret_scan.sh`, `node --check` (si
+hay Node), `ruff check scripts tests`, `black --check scripts tests` y `mypy
+scripts`. Si las herramientas están en un venv, usa
+`QUALITY_BIN=.venv/bin ./scripts/quality.sh --require-lint`.
+`./scripts/setup.sh --no-pip --test --lint` equivale a ejecutar la suite completa
+durante el bootstrap. CI (`.github/workflows/ci.yml`) aplica las mismas
+comprobaciones en Python 3.11 y 3.13.
+
+Para ejecuciones individuales:
+
+```bash
 python3 -m py_compile scripts/*.py
 python3 -m unittest discover -s tests
 bash scripts/secret_scan.sh
 node --check bridge/openwebui-opencode-bridge.mjs
-```
-
-Opcional si tienes las herramientas instaladas:
-
-```bash
 ruff check scripts tests
 black --check scripts tests
 mypy scripts
-pytest -q
 ```
 
 ## 5. Criterios para Pull Requests
