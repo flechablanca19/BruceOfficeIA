@@ -49,7 +49,7 @@ Convención general:
 | Script | Propósito | Uso principal |
 | :--- | :--- | :--- |
 | `setup.sh` | Bootstrap seguro del workspace (no sobrescribe código) | `./scripts/setup.sh [--with-mcp] [--no-pip] [--test] [--lint]` |
-| `quality.sh` | Suite de calidad: `py_compile`, tests, secretos, `ruff`, `black --check`, `mypy` | `./scripts/quality.sh [--no-lint] [--lint-only] [--require-lint]` |
+| `quality.sh` | Suite de calidad: `py_compile`, tests + cobertura (≥75 %), secretos, `node --check`/`node --test`, `ruff`, `black --check`, `mypy` | `./scripts/quality.sh [--no-lint] [--lint-only] [--require-lint]` |
 | `init_db.py` | Crea la BD desde `schema.sql`; `--seed` inserta datos de ejemplo | `python3 scripts/init_db.py [--seed]` |
 | `migrate_db.py` | Migración aditiva e idempotente del esquema | `python3 scripts/migrate_db.py [--dry-run]` |
 | `close_engagement.py` | Cierra engagement y desactiva autorizaciones activas | `python3 scripts/close_engagement.py --code ENG-2026-001 [--end-date YYYY-MM-DD]` |

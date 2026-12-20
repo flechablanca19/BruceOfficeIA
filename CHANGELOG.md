@@ -3,6 +3,32 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Añadido
+- Pruebas de flujo autorización → evidencia → verificación
+  (`tests/test_workflow.py`), de BD e importación Nmap (`tests/test_db_tools.py`),
+  de OSINT con HTTP mockeado (`tests/test_osint.py`) y de los CLIs de alcance,
+  informes, cierre y validación (`tests/test_reports.py`): 62 tests en total.
+- Cobertura con `coverage.py` (umbral mínimo del 75 % en `pyproject.toml`,
+  integrado en `scripts/quality.sh`).
+- Pruebas del bridge con `node:test` (`bridge/test/bridge.test.mjs`) y
+  `bridge/package.json` con scripts `test`, `check` y `start`.
+- Job de auditoría de dependencias (`pip-audit`) en CI, Dependabot
+  (`.github/dependabot.yml`), CodeQL (`.github/workflows/codeql.yml`) y hooks
+  locales de `.pre-commit-config.yaml`.
+- Dependencias de desarrollo `coverage==7.18.0` y `pip-audit==2.10.1`.
+- Documentación de variables del bridge (`OPENCODE_CLI`,
+  `OPENCODE_SERVICE_JSON`, `SESSIONS_FILE`, `ANSWER_RETRIES`).
+
+### Cambiado
+- `bridge/openwebui-opencode-bridge.mjs`: el fallback de `HOME` usa
+  `os.homedir()`; `createServer()`/`start()` y guard de ejecución directa
+  permiten importarlo en pruebas sin arrancar el servidor.
+- CI instala `requirements.txt` antes de ejecutar la suite de calidad.
+- `README.md`, `CONTRIBUTING.md`, `docs/SCRIPTS.md` y `bridge/README.md`
+  actualizados (cobertura, pruebas del bridge, pre-commit y rutas genéricas).
+
 ## [1.0.0] — 2026-12-20
 
 ### Añadido

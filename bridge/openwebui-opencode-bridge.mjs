@@ -13,6 +13,7 @@
  */
 
 import http from "node:http";
+import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -25,15 +26,13 @@ const DEFAULT_DIRECTORY = path.resolve(SCRIPT_DIR, "..");
 const PORT = Number(process.env.BRIDGE_PORT || 5050);
 const HOST = process.env.BRIDGE_HOST || "127.0.0.1";
 const BRIDGE_API_KEY = (process.env.BRIDGE_API_KEY || "").trim();
-if (
-  !BRIDGE_API_KEY ||
-  BRIDGE_API_KEY.length < 32 ||
-  BRIDGE_API_KEY.length > 512 ||
-  /\s/.test(BRIDGE_API_KEY)
-) {
-  console.error("BRIDGE_API_KEY requerida: 32-512 caracteres, sin espacios");
-  process.exit(1);
+
+function validateApiKey(key) {
+  if (!key || key.length < 32 || key.length > 512 || /\s/.test(key)) {
+    throw new Error("BRIDGE_API_KEY requerida: 32-512 caracteres, sin espacios");
+  }
 }
+
 const CORS_ORIGINS = new Set(
   (process.env.BRIDGE_CORS_ORIGINS === undefined
     ? "http://127.0.0.1:8090,http://localhost:8090"
@@ -50,7 +49,7 @@ const CLI =
   process.env.OPENCODE_CLI || "/opt/OpenCode/resources/opencode-cli";
 const SERVICE_JSON =
   process.env.OPENCODE_SERVICE_JSON ||
-  path.join(process.env.HOME || "/home/soporte", ".config/opencode/service.json");
+  path.join(process.env.HOME || os.homedir(), ".config/opencode/service.json");
 const SESSIONS_FILE =
   process.env.SESSIONS_FILE ||
   path.join(DIRECTORY, "config/openwebui-sessions.json");
@@ -457,7 +456,9 @@ async function handleChat(req, res, body) {
   }
 }
 
-const server = http.createServer(async (req, res) => {
+function createServer() {
+  validateApiKey(BRIDGE_API_KEY);
+  return http.createServer(async (req, res) => {
   const origin = req.headers.origin;
   if (origin && CORS_ORIGINS.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
@@ -536,18 +537,49 @@ const server = http.createServer(async (req, res) => {
   }
 
   return openaiError(res, 404, "Endpoint no encontrado");
-});
+  });
+}
 
-server.listen(PORT, HOST, () => {
-  log(`Bridge OpenWebUI ↔ OpenCode escuchando en http://${HOST}:${PORT}`);
-  log(`Agente: ${AGENT} | Modelo: ${MODEL_PROVIDER}/${MODEL_ID}`);
-  log(`Directorio: ${DIRECTORY}`);
+function start() {
+  const server = createServer();
+  server.listen(PORT, HOST, () => {
+    log(`Bridge OpenWebUI ↔ OpenCode escuchando en http://${HOST}:${PORT}`);
+    log(`Agente: ${AGENT} | Modelo: ${MODEL_PROVIDER}/${MODEL_ID}`);
+    log(`Directorio: ${DIRECTORY}`);
+    try {
+      log(`OpenCode: ${discoverBaseURL()}`);
+    } catch (err) {
+      log("WARN OpenCode no disponible al arrancar:", err.message);
+    }
+  });
+  process.on("SIGTERM", () => server.close(() => process.exit(0)));
+  process.on("SIGINT", () => server.close(() => process.exit(0)));
+  return server;
+}
+
+function isMainModule() {
+  return (
+    Boolean(process.argv[1]) &&
+    path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  );
+}
+
+if (isMainModule()) {
   try {
-    log(`OpenCode: ${discoverBaseURL()}`);
+    start();
   } catch (err) {
-    log("WARN OpenCode no disponible al arrancar:", err.message);
+    console.error(err.message);
+    process.exit(1);
   }
-});
+}
 
-process.on("SIGTERM", () => server.close(() => process.exit(0)));
-process.on("SIGINT", () => server.close(() => process.exit(0)));
+export {
+  createServer,
+  start,
+  textOf,
+  conversationKey,
+  modelName,
+  estimateTokens,
+  openaiError,
+  sendJson,
+};

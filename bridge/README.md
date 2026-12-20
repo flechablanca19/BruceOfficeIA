@@ -45,12 +45,20 @@ contexto entre mensajes del mismo chat.
 ## Gestión con pm2
 
 ```bash
-cd /home/soporte/Escritorio/BruceOfficeV1.0/bridge
+cd /ruta/a/BruceOfficeV1.0/bridge
 
 pm2 start openwebui-opencode-bridge.mjs --name openwebui-opencode-bridge --time
 pm2 restart openwebui-opencode-bridge
 pm2 logs openwebui-opencode-bridge --lines 50
 pm2 save
+```
+
+Pruebas locales del bridge (sin dependencias externas, Node ≥ 20):
+
+```bash
+cd /ruta/a/BruceOfficeV1.0/bridge
+npm test            # equivale a: node --test test/bridge.test.mjs
+npm run check       # equivale a: node --check openwebui-opencode-bridge.mjs
 ```
 
 El arranque automático está cubierto por el servicio de usuario
@@ -88,10 +96,14 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8090/
 | `OPENCODE_AGENT` | `admin-general` | Agente que atiende el chat |
 | `OPENCODE_MODEL_PROVIDER` | `openrouter` | Proveedor del modelo |
 | `OPENCODE_MODEL_ID` | `z-ai/glm-5.3:free` | Modelo del agente |
-| `OPENCODE_DIRECTORY` | `/home/soporte/Escritorio/BruceOfficeV1.0` | Directorio de trabajo |
+| `OPENCODE_DIRECTORY` | raíz del repositorio (directorio padre de `bridge/`) | Directorio de trabajo |
 | `OPENCODE_BASE_URL` | autodetectado | Fuerza la URL del servicio OpenCode |
 | `OPENCODE_PASSWORD` | leído de `service.json` | Contraseña Basic de OpenCode |
+| `OPENCODE_CLI` | `/opt/OpenCode/resources/opencode-cli` | Binario para `opencode service status` |
+| `OPENCODE_SERVICE_JSON` | `~/.config/opencode/service.json` | Archivo con la contraseña de OpenCode |
+| `SESSIONS_FILE` | `<OPENCODE_DIRECTORY>/config/openwebui-sessions.json` | Mapeo de chats OpenWebUI ↔ sesiones OpenCode (permisos 0600) |
 | `WAIT_TIMEOUT_MS` | `600000` | Espera máxima por respuesta del agente |
+| `ANSWER_RETRIES` | `20` | Reintentos al consultar la respuesta del agente |
 
 ## Notas
 

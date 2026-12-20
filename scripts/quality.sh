@@ -9,8 +9,10 @@
 #
 # Variables:
 #   QUALITY_BIN  Directorio con los binarios ruff/black/mypy (si no están en PATH).
+#   PYTHON_BIN   Intérprete Python a usar (por defecto python3).
 #
-# Validaciones base: py_compile, unittest, secret_scan y node --check (si hay node).
+# Validaciones base: py_compile, unittest (con cobertura si coverage está
+# instalado), secret_scan, node --check y pruebas del bridge (si hay node).
 # Lint: ruff check scripts tests, black --check scripts tests, mypy scripts.
 set -euo pipefail
 
@@ -25,12 +27,16 @@ while [[ $# -gt 0 ]]; do
     --no-lint) RUN_LINT=0; shift ;;
     --lint-only) RUN_BASE=0; RUN_LINT=1; shift ;;
     --require-lint) REQUIRE_LINT=1; shift ;;
-    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
     *) echo "[ERROR] Opción desconocida: $1" >&2; exit 2 ;;
   esac
 done
 
-command -v python3 >/dev/null 2>&1 || { echo "[ERROR] python3 no encontrado" >&2; exit 1; }
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+command -v "$PYTHON_BIN" >/dev/null 2>&1 || {
+  echo "[ERROR] $PYTHON_BIN no encontrado" >&2
+  exit 1
+}
 
 find_tool() {
   local name="$1"
@@ -47,16 +53,25 @@ find_tool() {
 
 run_base() {
   echo "[*] Sintaxis Python (py_compile)..."
-  python3 -m py_compile scripts/*.py tests/*.py
-  echo "[*] Pruebas unitarias (unittest)..."
-  python3 -m unittest discover -s tests
+  "$PYTHON_BIN" -m py_compile scripts/*.py tests/*.py
+  if "$PYTHON_BIN" -c "import coverage" >/dev/null 2>&1; then
+    echo "[*] Pruebas unitarias con cobertura (unittest + coverage)..."
+    "$PYTHON_BIN" -m coverage run --source=scripts --omit='scripts/archive/*' \
+      -m unittest discover -s tests
+    "$PYTHON_BIN" -m coverage report
+  else
+    echo "[*] Pruebas unitarias (unittest)..."
+    "$PYTHON_BIN" -m unittest discover -s tests
+  fi
   echo "[*] Escaneo de secretos..."
   bash scripts/secret_scan.sh
   if command -v node >/dev/null 2>&1; then
     echo "[*] Sintaxis JavaScript (node --check)..."
     node --check bridge/openwebui-opencode-bridge.mjs
+    echo "[*] Pruebas del bridge (node --test)..."
+    node --test bridge/test/bridge.test.mjs
   else
-    echo "[SKIP] node no instalado; se omite la comprobación del bridge."
+    echo "[SKIP] node no instalado; se omiten las comprobaciones del bridge."
   fi
 }
 
@@ -89,7 +104,7 @@ run_lint() {
   if [[ "$missing" -eq 1 && "$REQUIRE_LINT" -eq 1 ]]; then
     echo "[ERROR] Faltan herramientas de lint. Instálalas con:" >&2
     echo "        python3 -m pip install -r requirements-dev.txt" >&2
-    echo "        o crea un venv con 'uv venv .venv && uv pip install --python .venv/bin/python ruff black mypy' y exporta QUALITY_BIN=.venv/bin" >&2
+    echo "        o crea un venv con 'uv venv .venv && uv pip install --python .venv/bin/python -r requirements-dev.txt' y exporta QUALITY_BIN=.venv/bin" >&2
     exit 1
   fi
 }

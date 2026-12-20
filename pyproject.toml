@@ -49,6 +49,19 @@ python_version = "3.11"
 ignore_missing_imports = true
 exclude = ["scripts/archive/"]
 
+[tool.coverage.run]
+source = ["scripts"]
+omit = ["scripts/archive/*"]
+
+[tool.coverage.report]
+fail_under = 75
+show_missing = true
+skip_covered = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+]
+
 # ---------------------------------------------------------------------------
 # Pytest (los tests también son ejecutables con unittest)
 # ---------------------------------------------------------------------------

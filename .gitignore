@@ -43,4 +43,8 @@ node_modules/
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
 *.tar.gz

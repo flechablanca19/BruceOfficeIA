@@ -1,0 +1,314 @@
+import hashlib
+import io
+import json
+import sqlite3
+import sys
+import tempfile
+import unittest
+from argparse import Namespace
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import authorize  # noqa: E402
+import run_evidence  # noqa: E402
+import verify_evidence  # noqa: E402
+from init_db import init_database  # noqa: E402
+
+SCHEMA = ROOT / "db" / "schema.sql"
+CODE = "ENG-TEST-001"
+TARGET = "10.0.0.10"
+TOOL = "echo"
+
+
+def _make_db(tmp: Path) -> tuple[Path, int, int]:
+    db = tmp / "redteam.db"
+    with redirect_stdout(io.StringIO()):
+        init_database(db, SCHEMA, seed=False)
+    with sqlite3.connect(db) as conn:
+        cur = conn.execute(
+            "INSERT INTO engagements (code, client_name, scope_summary, start_date) VALUES (?, ?, ?, ?)",
+            (CODE, "Cliente Prueba", "Laboratorio", "2026-01-01"),
+        )
+        eng_id = cur.lastrowid
+        cur = conn.execute(
+            "INSERT INTO assets (engagement_id, identifier, asset_type, os_or_stack) VALUES (?, ?, 'ip', 'Linux')",
+            (eng_id, TARGET),
+        )
+        asset_id = cur.lastrowid
+    return db, eng_id, asset_id
+
+
+def _authorize(
+    db: Path,
+    *,
+    code: str = CODE,
+    target: str = TARGET,
+    classes: str = "L1,L2",
+    tools: str = TOOL,
+    valid_hours: int = 1,
+) -> dict:
+    args = Namespace(
+        db=str(db),
+        code=code,
+        target=target,
+        classes=classes,
+        tools=tools,
+        scope="Prueba automatizada",
+        approval_ref="Test unitario",
+        valid_hours=valid_hours,
+    )
+    return authorize.create_authorization(args)
+
+
+def _invoke_evidence(
+    db: Path,
+    auth_code: str,
+    out_root: Path,
+    *,
+    code: str = CODE,
+    target: str = TARGET,
+    tool: str = TOOL,
+    command: list[str] | None = None,
+) -> tuple[int, str, str]:
+    argv = [
+        "run_evidence.py",
+        "--db",
+        str(db),
+        "--code",
+        code,
+        "--auth",
+        auth_code,
+        "--target",
+        target,
+        "--tool",
+        tool,
+        "--out-root",
+        str(out_root),
+        "--timeout",
+        "5",
+    ]
+    argv.extend(command if command is not None else ["--", "echo", "prueba"])
+    out, err = io.StringIO(), io.StringIO()
+    exit_code = 0
+    with (
+        mock.patch.object(sys, "argv", argv),
+        redirect_stdout(out),
+        redirect_stderr(err),
+    ):
+        try:
+            run_evidence.main()
+        except SystemExit as exc:
+            exit_code = exc.code if isinstance(exc.code, int) else 1
+    return exit_code, out.getvalue(), err.getvalue()
+
+
+class TestAuthorizationAndEvidenceFlow(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.db, self.eng_id, self.asset_id = _make_db(self.tmp)
+        self.out_root = self.tmp / "evidence"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_authorize_creates_manifest_with_matching_hash(self):
+        result = _authorize(self.db)
+        self.assertTrue(result["auth_code"].startswith("AUTH-"))
+        self.assertEqual(result["asset_id"], self.asset_id)
+        self.assertEqual(result["classes"], ["L1", "L2"])
+        with sqlite3.connect(self.db) as conn:
+            conn.row_factory = sqlite3.Row
+            auth = conn.execute(
+                "SELECT * FROM authorizations WHERE auth_code = ?", (result["auth_code"],)
+            ).fetchone()
+            manifest = conn.execute(
+                "SELECT * FROM scope_manifests WHERE authorization_id = ?", (auth["id"],)
+            ).fetchone()
+        self.assertEqual(auth["status"], "active")
+        self.assertEqual(auth["body_sha256"], manifest["manifest_sha256"])
+        self.assertEqual(
+            manifest["manifest_sha256"],
+            hashlib.sha256(manifest["manifest_json"].encode("utf-8")).hexdigest(),
+        )
+
+    def test_authorize_out_of_scope_is_denied(self):
+        with self.assertRaises(SystemExit) as ctx:
+            _authorize(self.db, target="10.0.0.99")
+        self.assertNotEqual(ctx.exception.code, 0)
+
+    def test_authorize_invalid_classes_and_validity(self):
+        with self.assertRaises(SystemExit):
+            _authorize(self.db, classes="L9")
+        with self.assertRaises(SystemExit):
+            _authorize(self.db, valid_hours=73)
+        with self.assertRaises(SystemExit):
+            _authorize(self.db, valid_hours=0)
+
+    def test_run_and_verify_happy_path(self):
+        auth_code = _authorize(self.db)["auth_code"]
+        code, stdout, _ = _invoke_evidence(
+            self.db, auth_code, self.out_root, command=["--", "echo", "hola"]
+        )
+        self.assertEqual(code, 0)
+        result = json.loads(stdout)
+        self.assertEqual(result["exit_code"], 0)
+        manifest_path = Path(result["manifest_path"])
+        self.assertTrue(manifest_path.is_file())
+        self.assertEqual(
+            result["manifest_sha256"], hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+        )
+        self.assertEqual(Path(result["stdout_path"]).read_text(encoding="utf-8"), "hola\n")
+
+        report = verify_evidence.verify(str(self.db))
+        self.assertTrue(report["ok"], report["errors"])
+        self.assertEqual(len(report["evidence_runs"]), 1)
+        self.assertEqual(report["evidence_runs"][0]["status"], "ok")
+
+        with sqlite3.connect(self.db) as conn:
+            run_row = conn.execute(
+                "SELECT run_id, tool, target, exit_code FROM evidence_runs"
+            ).fetchone()
+            log_row = conn.execute(
+                "SELECT agent_name, approved_by_user FROM agent_logs WHERE agent_name = 'pentester'"
+            ).fetchone()
+        self.assertEqual(run_row[1:], (TOOL, TARGET, 0))
+        self.assertEqual(log_row, ("pentester", 1))
+
+    def test_revoked_authorization_is_denied(self):
+        auth_code = _authorize(self.db)["auth_code"]
+        with redirect_stdout(io.StringIO()):
+            authorize.revoke_authorization(Namespace(db=str(self.db), revoke=auth_code))
+        code, _, err = _invoke_evidence(self.db, auth_code, self.out_root)
+        self.assertEqual(code, 4)
+        self.assertIn("revocada", err)
+
+    def test_expired_authorization_is_denied_and_marked_expired(self):
+        auth_code = _authorize(self.db)["auth_code"]
+        with sqlite3.connect(self.db) as conn:
+            conn.execute(
+                "UPDATE authorizations SET valid_until = '2000-01-01T00:00:00Z' WHERE auth_code = ?",
+                (auth_code,),
+            )
+        code, _, err = _invoke_evidence(self.db, auth_code, self.out_root)
+        self.assertEqual(code, 4)
+        self.assertIn("expirada", err)
+        with sqlite3.connect(self.db) as conn:
+            status = conn.execute(
+                "SELECT status FROM authorizations WHERE auth_code = ?", (auth_code,)
+            ).fetchone()[0]
+        self.assertEqual(status, "expired")
+
+    def test_target_outside_authorization_is_denied(self):
+        auth_code = _authorize(self.db)["auth_code"]
+        code, _, err = _invoke_evidence(self.db, auth_code, self.out_root, target="10.0.0.99")
+        self.assertEqual(code, 4)
+        self.assertIn("no coincide", err)
+
+    def test_tool_not_allowed_is_denied(self):
+        auth_code = _authorize(self.db, tools="nmap")["auth_code"]
+        code, _, err = _invoke_evidence(self.db, auth_code, self.out_root)
+        self.assertEqual(code, 4)
+        self.assertIn("no permitida", err)
+
+    def test_missing_executable_is_denied(self):
+        auth_code = _authorize(self.db, tools="missingtool")["auth_code"]
+        code, _, err = _invoke_evidence(
+            self.db,
+            auth_code,
+            self.out_root,
+            tool="missingtool",
+            command=["--", "/nonexistent/bruce-test-command"],
+        )
+        self.assertEqual(code, 3)
+        self.assertIn("No se encontró el ejecutable", err)
+
+    def test_tampered_evidence_file_is_detected(self):
+        auth_code = _authorize(self.db)["auth_code"]
+        code, stdout, _ = _invoke_evidence(
+            self.db, auth_code, self.out_root, command=["--", "echo", "original"]
+        )
+        self.assertEqual(code, 0)
+        stdout_path = Path(json.loads(stdout)["stdout_path"])
+        stdout_path.write_text("manipulado\n", encoding="utf-8")
+
+        report = verify_evidence.verify(str(self.db))
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["evidence_runs"][0]["status"], "file_mismatch")
+        self.assertTrue(any("stdout.txt" in e for e in report["errors"]))
+
+    def test_tampered_manifest_is_detected(self):
+        auth_code = _authorize(self.db)["auth_code"]
+        code, stdout, _ = _invoke_evidence(self.db, auth_code, self.out_root)
+        self.assertEqual(code, 0)
+        manifest_path = Path(json.loads(stdout)["manifest_path"])
+        manifest_path.write_text(manifest_path.read_text(encoding="utf-8") + " ", encoding="utf-8")
+
+        report = verify_evidence.verify(str(self.db))
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["evidence_runs"][0]["status"], "manifest_mismatch")
+        self.assertTrue(any("manifest_sha256" in e for e in report["errors"]))
+
+    def test_verify_evidences_and_report_versions(self):
+        with sqlite3.connect(self.db) as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO findings (engagement_id, asset_id, finding_code, title, severity, description)
+                VALUES (?, ?, 'FND-T1', 'Hallazgo de prueba', 'Low', 'Descripción')
+                """,
+                (self.eng_id, self.asset_id),
+            )
+            finding_id = cur.lastrowid
+        ev_file = self.tmp / "evidencia.txt"
+        ev_file.write_text("evidencia", encoding="utf-8")
+        report_file = self.tmp / "reporte.md"
+        report_file.write_text("# Informe", encoding="utf-8")
+        with sqlite3.connect(self.db) as conn:
+            conn.execute(
+                """
+                INSERT INTO evidences (finding_id, file_path, evidence_type, sha256_hash)
+                VALUES (?, ?, 'log', ?)
+                """,
+                (finding_id, str(ev_file), hashlib.sha256(ev_file.read_bytes()).hexdigest()),
+            )
+            conn.execute(
+                """
+                INSERT INTO report_versions (engagement_id, report_path, report_format, version, sha256)
+                VALUES (?, ?, 'md', '1.0', ?)
+                """,
+                (
+                    self.eng_id,
+                    str(report_file),
+                    hashlib.sha256(report_file.read_bytes()).hexdigest(),
+                ),
+            )
+
+        report = verify_evidence.verify(str(self.db))
+        self.assertTrue(report["ok"], report["errors"])
+        self.assertEqual(report["evidences"][0]["status"], "ok")
+        self.assertEqual(report["report_versions"][0]["status"], "ok")
+        self.assertTrue(any("ruta absoluta" in w for w in report["warnings"]))
+
+        marked = verify_evidence.verify(str(self.db), mark_verified=True)
+        self.assertTrue(marked["ok"])
+        with sqlite3.connect(self.db) as conn:
+            self.assertEqual(conn.execute("SELECT verified FROM evidences").fetchone()[0], 1)
+
+        ev_file.write_text("alterada", encoding="utf-8")
+        report_file.unlink()
+        report = verify_evidence.verify(str(self.db))
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["evidences"][0]["status"], "mismatch")
+        self.assertEqual(report["report_versions"][0]["status"], "missing")
+
+    def test_verify_unknown_engagement_raises(self):
+        with self.assertRaises(ValueError):
+            verify_evidence.verify(str(self.db), engagement_code="ENG-NOPE")
+
+
+if __name__ == "__main__":
+    unittest.main()

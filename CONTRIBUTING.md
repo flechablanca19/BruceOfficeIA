@@ -71,21 +71,27 @@ chore(deps): actualiza weasyprint
 ./scripts/quality.sh --require-lint
 ```
 
-El script ejecuta `py_compile`, `unittest`, `secret_scan.sh`, `node --check` (si
-hay Node), `ruff check scripts tests`, `black --check scripts tests` y `mypy
-scripts`. Si las herramientas están en un venv, usa
-`QUALITY_BIN=.venv/bin ./scripts/quality.sh --require-lint`.
+El script ejecuta `py_compile`, `unittest` (con cobertura si está instalado y
+umbral mínimo del 75 %), `secret_scan.sh`, `node --check` y `node --test`
+del bridge (si hay Node), `ruff check scripts tests`, `black --check scripts
+tests` y `mypy scripts`. Si las herramientas están en un venv, usa
+`QUALITY_BIN=.venv/bin PYTHON_BIN=.venv/bin/python ./scripts/quality.sh --require-lint`.
 `./scripts/setup.sh --no-pip --test --lint` equivale a ejecutar la suite completa
 durante el bootstrap. CI (`.github/workflows/ci.yml`) aplica las mismas
-comprobaciones en Python 3.11 y 3.13.
+comprobaciones en Python 3.11 y 3.13, audita dependencias con `pip-audit` y se
+complementa con Dependabot y CodeQL. Opcionalmente, instala los hooks locales con
+`pip install pre-commit && pre-commit install`.
 
 Para ejecuciones individuales:
 
 ```bash
 python3 -m py_compile scripts/*.py
 python3 -m unittest discover -s tests
+python3 -m coverage run --source=scripts --omit='scripts/archive/*' -m unittest discover -s tests
+python3 -m coverage report
 bash scripts/secret_scan.sh
 node --check bridge/openwebui-opencode-bridge.mjs
+node --test bridge/test/bridge.test.mjs
 ruff check scripts tests
 black --check scripts tests
 mypy scripts

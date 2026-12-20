@@ -23,8 +23,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Instalar herramientas de calidad
-        run: python3 -m pip install -r requirements-dev.txt
+      - name: Instalar dependencias y herramientas de calidad
+        run: |
+          python3 -m pip install -r requirements.txt
+          python3 -m pip install -r requirements-dev.txt
 
       - uses: actions/setup-node@v4
         with:
@@ -32,3 +34,19 @@ jobs:
 
       - name: Ejecutar suite de calidad
         run: QUALITY_BIN="${pythonLocation}/bin" bash scripts/quality.sh --require-lint
+
+  audit:
+    name: Auditoría de dependencias
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instalar pip-audit
+        run: python3 -m pip install -r requirements-dev.txt
+
+      - name: Auditar dependencias Python
+        run: python3 -m pip_audit --requirement requirements.txt

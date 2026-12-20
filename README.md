@@ -93,10 +93,14 @@ python3 scripts/prune_reports.py --apply
 
 ## Calidad
 
-`scripts/quality.sh` ejecuta `py_compile`, pruebas unitarias, escaneo de secretos,
-`node --check` (si hay Node) y, si están disponibles, `ruff`, `black --check` y
-`mypy` (configurados en `pyproject.toml`). CI lo ejecuta en
-`.github/workflows/ci.yml` sobre Python 3.11 y 3.13.
+`scripts/quality.sh` ejecuta `py_compile`, pruebas unitarias (con cobertura si
+`coverage` está instalado y umbral mínimo del 75 %), escaneo de secretos,
+`node --check` y pruebas del bridge con `node --test` (si hay Node) y, si están
+disponibles, `ruff`, `black --check` y `mypy` (configurados en `pyproject.toml`).
+
+CI (`.github/workflows/ci.yml`) ejecuta la suite en Python 3.11 y 3.13, audita
+dependencias con `pip-audit`, y se complementa con Dependabot
+(`.github/dependabot.yml`) y CodeQL (`.github/workflows/codeql.yml`).
 
 ```bash
 python3 -m pip install -r requirements-dev.txt   # o vía venv: uv pip install ...
@@ -104,8 +108,11 @@ python3 -m pip install -r requirements-dev.txt   # o vía venv: uv pip install .
 ./scripts/setup.sh --no-pip --test --lint        # bootstrap + todo
 ```
 
-Si las herramientas están en un venv, apunta a sus binarios con
-`QUALITY_BIN=.venv/bin ./scripts/quality.sh --require-lint`.
+Hooks locales opcionales: `pip install pre-commit && pre-commit install`
+(reglas en `.pre-commit-config.yaml`).
+
+Si las herramientas están en un venv, apunta a sus binarios e intérprete con
+`QUALITY_BIN=.venv/bin PYTHON_BIN=.venv/bin/python ./scripts/quality.sh --require-lint`.
 
 ## Seguridad
 
