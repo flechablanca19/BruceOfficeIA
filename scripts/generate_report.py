@@ -86,7 +86,12 @@ def is_context_finding(row: dict) -> bool:
 
 def calculate_overall_risk(counts: dict[str, int]) -> str:
     """Deriva el riesgo global del engagement a partir de los conteos por severidad."""
-    for sev, label in [("Critical", "CRÍTICO"), ("High", "ALTO"), ("Medium", "MEDIO"), ("Low", "BAJO")]:
+    for sev, label in [
+        ("Critical", "CRÍTICO"),
+        ("High", "ALTO"),
+        ("Medium", "MEDIO"),
+        ("Low", "BAJO"),
+    ]:
         if counts[sev] > 0:
             return label
     return "INFORMATIVO"
@@ -111,9 +116,7 @@ def _enrich_finding(f: dict, evidences: list[dict], cve_refs: list[dict]) -> dic
     f["evidences"] = evidences
     f["cve_refs"] = cve_refs
     f["title_md"] = (f["title"] or "").replace("|", "\\|")
-    f["cvss_display"] = (
-        f"{f['cvss_score']:.1f}" if f["cvss_score"] is not None else "N/A"
-    )
+    f["cvss_display"] = f"{f['cvss_score']:.1f}" if f["cvss_score"] is not None else "N/A"
     for c in cve_refs:
         c["component_md"] = (c.get("component") or "N/A").replace("|", "\\|")
         c["cvss_display"] = f"{c['cvss_score']:.1f}" if c.get("cvss_score") is not None else "N/A"
@@ -231,9 +234,7 @@ def fetch_engagement_data(
             (eng_id,),
         )
         if asset_id is not None:
-            report_versions = [
-                v for v in report_versions if v["asset_id"] in (None, asset_id)
-            ]
+            report_versions = [v for v in report_versions if v["asset_id"] in (None, asset_id)]
 
         evidence_index: list[dict] = []
         for f in [*findings, *context_findings]:
@@ -293,11 +294,19 @@ def build_context(
         if summary_text and summary_text.strip()
         else (eng["scope_summary"] or "Evaluación de seguridad técnica.").strip()
     )
-    methodology = DEFAULT_METHODOLOGY + f"\n- **Ejecuciones con manifiesto registradas:** {data['runs_count']}."
-    limitations = (limitations_text.strip() if limitations_text and limitations_text.strip() else DEFAULT_LIMITATIONS)
-    limitations += (
-        f"\n- **Alcance temporal del informe:** {eng['start_date']} al {end_date}."
-        + (" (fecha de generación; el engagement no tiene `end_date` registrada)." if not eng["end_date"] else "")
+    methodology = (
+        DEFAULT_METHODOLOGY
+        + f"\n- **Ejecuciones con manifiesto registradas:** {data['runs_count']}."
+    )
+    limitations = (
+        limitations_text.strip()
+        if limitations_text and limitations_text.strip()
+        else DEFAULT_LIMITATIONS
+    )
+    limitations += f"\n- **Alcance temporal del informe:** {eng['start_date']} al {end_date}." + (
+        " (fecha de generación; el engagement no tiene `end_date` registrada)."
+        if not eng["end_date"]
+        else ""
     )
 
     return {
@@ -417,11 +426,15 @@ def main() -> None:
     parser.add_argument("--version", default="1.0", help="Versión del informe (ej: 1.0, 1.1)")
     parser.add_argument("--notes", default="", help="Notas para el historial de versiones")
     parser.add_argument("--summary-file", help="Archivo Markdown con el resumen ejecutivo")
-    parser.add_argument("--limitations-file", help="Archivo Markdown con limitaciones y exclusiones")
+    parser.add_argument(
+        "--limitations-file", help="Archivo Markdown con limitaciones y exclusiones"
+    )
     parser.add_argument("--db", default=os.getenv("DB_PATH", str(DEFAULT_DB)))
     parser.add_argument("--out-dir", default=os.getenv("REPORTS_DIR", str(REPO_ROOT / "reports")))
     parser.add_argument("--no-pdf", action="store_true")
-    parser.add_argument("--register", action="store_true", help="Registrar versión y hashes en SQLite")
+    parser.add_argument(
+        "--register", action="store_true", help="Registrar versión y hashes en SQLite"
+    )
     parser.add_argument(
         "--include-context-findings",
         action="store_true",
@@ -433,7 +446,9 @@ def main() -> None:
     if not db_path.is_file():
         raise SystemExit(f"[ERROR] No existe la base de datos: {db_path}")
 
-    summary_text = Path(args.summary_file).read_text(encoding="utf-8") if args.summary_file else None
+    summary_text = (
+        Path(args.summary_file).read_text(encoding="utf-8") if args.summary_file else None
+    )
     limitations_text = (
         Path(args.limitations_file).read_text(encoding="utf-8") if args.limitations_file else None
     )
@@ -455,7 +470,9 @@ def main() -> None:
             file=sys.stderr,
         )
 
-    context = build_context(data, args.version, summary_text=summary_text, limitations_text=limitations_text)
+    context = build_context(
+        data, args.version, summary_text=summary_text, limitations_text=limitations_text
+    )
     markdown_text = render_markdown(context)
     markdown_text, sanitized = sanitize_internal_paths(markdown_text)
     if sanitized:
@@ -488,7 +505,9 @@ def main() -> None:
 
     if args.register:
         asset_id = data["selected_asset"]["id"] if data["selected_asset"] else None
-        register_version(str(db_path), data["engagement"]["id"], asset_id, outputs, args.version, args.notes)
+        register_version(
+            str(db_path), data["engagement"]["id"], asset_id, outputs, args.version, args.notes
+        )
         print(f"[OK] Versión v{args.version} registrada en report_versions.")
 
 

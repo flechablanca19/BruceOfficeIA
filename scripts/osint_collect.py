@@ -26,7 +26,7 @@ import socket
 import sys
 import time
 from pathlib import Path
-from urllib.parse import quote, urlparse
+from urllib.parse import quote
 
 import requests
 
@@ -71,7 +71,13 @@ def collect_rdap(identifier: str, timeout: int) -> dict:
                 "confidence": "high",
             }
         )
-    return {"url": url, "query": identifier, "payload": data, "http_status": status, "claims": claims}
+    return {
+        "url": url,
+        "query": identifier,
+        "payload": data,
+        "http_status": status,
+        "claims": claims,
+    }
 
 
 def collect_ripestat(identifier: str, timeout: int) -> dict:
@@ -80,14 +86,15 @@ def collect_ripestat(identifier: str, timeout: int) -> dict:
     data, status = _fetch_json(url, timeout)
     claims = []
     prefixes = []
-    try:
-        for p in data.get("data", {}).get("prefixes", []) or []:
-            prefix = p.get("prefix")
-            asns = ",".join(str(a.get("asn")) for a in (p.get("asns") or []) if a.get("asn"))
-            if prefix:
-                prefixes.append(f"{prefix} (AS{asns})" if asns else prefix)
-    except (AttributeError, TypeError):
-        pass
+    if isinstance(data, dict):
+        try:
+            for p in data.get("data", {}).get("prefixes", []) or []:
+                prefix = p.get("prefix")
+                asns = ",".join(str(a.get("asn")) for a in (p.get("asns") or []) if a.get("asn"))
+                if prefix:
+                    prefixes.append(f"{prefix} (AS{asns})" if asns else prefix)
+        except (AttributeError, TypeError):
+            pass
     if prefixes:
         claims.append(
             {
@@ -97,7 +104,13 @@ def collect_ripestat(identifier: str, timeout: int) -> dict:
                 "confidence": "high",
             }
         )
-    return {"url": url, "query": identifier, "payload": data, "http_status": status, "claims": claims}
+    return {
+        "url": url,
+        "query": identifier,
+        "payload": data,
+        "http_status": status,
+        "claims": claims,
+    }
 
 
 def collect_shodan_internetdb(identifier: str, timeout: int) -> dict:
@@ -146,7 +159,13 @@ def collect_shodan_internetdb(identifier: str, timeout: int) -> dict:
                     "confidence": "medium",
                 }
             )
-    return {"url": url, "query": identifier, "payload": data, "http_status": status, "claims": claims}
+    return {
+        "url": url,
+        "query": identifier,
+        "payload": data,
+        "http_status": status,
+        "claims": claims,
+    }
 
 
 def collect_reverse_dns(identifier: str, _timeout: int) -> dict:
@@ -198,7 +217,13 @@ def collect_crt_sh(identifier: str, timeout: int) -> dict:
                 "confidence": "medium",
             }
         )
-    return {"url": url, "query": identifier, "payload": data, "http_status": status, "claims": claims}
+    return {
+        "url": url,
+        "query": identifier,
+        "payload": data,
+        "http_status": status,
+        "claims": claims,
+    }
 
 
 COLLECTORS = {
@@ -225,7 +250,9 @@ def main() -> None:
     source_names = [s.strip() for s in args.sources.split(",") if s.strip()]
     unknown = [s for s in source_names if s not in COLLECTORS]
     if unknown:
-        raise SystemExit(f"[ERROR] Fuentes desconocidas: {', '.join(unknown)}. Válidas: {', '.join(COLLECTORS)}")
+        raise SystemExit(
+            f"[ERROR] Fuentes desconocidas: {', '.join(unknown)}. Válidas: {', '.join(COLLECTORS)}"
+        )
 
     conn_r = connect_db(args.db, readonly=True)
     try:
@@ -259,14 +286,23 @@ def main() -> None:
             if name == "rdap":
                 planned.append(f"rdap: https://rdap.org/ip/{identifier}")
             elif name == "ripestat":
-                planned.append(f"ripestat: https://stat.ripe.net/data/prefix-overview/data.json?resource={identifier}")
+                planned.append(
+                    f"ripestat: https://stat.ripe.net/data/prefix-overview/data.json?resource={identifier}"
+                )
             elif name == "shodan-internetdb":
                 planned.append(f"shodan-internetdb: https://internetdb.shodan.io/{identifier}")
             elif name == "reverse-dns":
                 planned.append(f"reverse-dns: PTR de {identifier}")
             elif name == "crt-sh":
                 planned.append(f"crt-sh: https://crt.sh/?q=%25.{identifier}&output=json")
-        emit_json({"dry_run": True, "engagement": eng["code"], "asset": identifier, "planned_requests": planned})
+        emit_json(
+            {
+                "dry_run": True,
+                "engagement": eng["code"],
+                "asset": identifier,
+                "planned_requests": planned,
+            }
+        )
         print("[DRY-RUN] No se realizaron consultas ni escrituras.")
         return
 
@@ -293,14 +329,24 @@ def main() -> None:
                         retrieved_at, confidence, notes
                     ) VALUES (?, ?, ?, ?, ?, 'passive', ?, 'low', ?)
                     """,
-                    (eng["id"], asset["id"], name, source_url, identifier, retrieved_at, f"error: {exc.__class__.__name__}"),
+                    (
+                        eng["id"],
+                        asset["id"],
+                        name,
+                        source_url,
+                        identifier,
+                        retrieved_at,
+                        f"error: {exc.__class__.__name__}",
+                    ),
                 )
                 conn.commit()
                 results.append({"source": name, "status": "error", "error": exc.__class__.__name__})
                 continue
 
             raw_ts = ts.strftime("%Y%m%dT%H%M%SZ")
-            raw_path = out_dir / f"{name}_{identifier.replace('/', '_').replace(':', '_')}_{raw_ts}.json"
+            raw_path = (
+                out_dir / f"{name}_{identifier.replace('/', '_').replace(':', '_')}_{raw_ts}.json"
+            )
             raw_text = json.dumps(outcome["payload"], ensure_ascii=False, indent=2, sort_keys=True)
             write_private(raw_path, raw_text)
             raw_sha = sha256_file(raw_path)
@@ -377,7 +423,10 @@ def main() -> None:
     emit_json({"asset": identifier, "results": results})
     failed = [r for r in results if r["status"] != "ok"]
     if failed:
-        print(f"[WARN] {len(failed)} fuente(s) fallaron; quedaron registradas con nota de error.", file=sys.stderr)
+        print(
+            f"[WARN] {len(failed)} fuente(s) fallaron; quedaron registradas con nota de error.",
+            file=sys.stderr,
+        )
 
 
 if __name__ == "__main__":

@@ -131,12 +131,20 @@ def parse_nmap_xml(xml_path: Path) -> dict:
     for host in root.findall("host"):
         status = host.find("status")
         addr = next(
-            (a.attrib.get("addr") for a in host.findall("address") if a.attrib.get("addrtype") in ("ipv4", "ipv6")),
+            (
+                a.attrib.get("addr")
+                for a in host.findall("address")
+                if a.attrib.get("addrtype") in ("ipv4", "ipv6")
+            ),
             None,
         )
         if not addr:
             continue
-        hostnames = [h.attrib.get("name") for h in host.findall("./hostnames/hostname") if h.attrib.get("name")]
+        hostnames = [
+            h.attrib.get("name")
+            for h in host.findall("./hostnames/hostname")
+            if h.attrib.get("name")
+        ]
         os_match = host.find("./os/osmatch")
         os_name = os_match.attrib.get("name", "") if os_match is not None else ""
         extraports = [

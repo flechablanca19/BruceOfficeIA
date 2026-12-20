@@ -31,7 +31,6 @@ from bruce_lib import (  # noqa: E402
     find_scope_matches,
     get_engagement,
     iso_utc,
-    parse_iso_utc,
     utc_now,
 )
 
@@ -204,7 +203,9 @@ def main() -> None:
     parser.add_argument("--code", help="Código de engagement")
     parser.add_argument("--target", help="Objetivo autorizado (debe estar en assets)")
     parser.add_argument("--classes", default="L1,L2", help="Clases permitidas (L1,L2,...)")
-    parser.add_argument("--tools", default="", help="Lista CSV de herramientas permitidas (vacío = todas)")
+    parser.add_argument(
+        "--tools", default="", help="Lista CSV de herramientas permitidas (vacío = todas)"
+    )
     parser.add_argument("--scope", default="", help="Descripción del alcance autorizado")
     parser.add_argument("--approval-ref", default="", help="Referencia de aprobación del Operador")
     parser.add_argument("--valid-hours", type=int, default=12, help="Vigencia en horas (1-72)")
@@ -233,7 +234,10 @@ def main() -> None:
 
     result = create_authorization(args)
     emit_json(result)
-    print(f"[OK] Autorización emitida: {result['auth_code']} (vence {result['valid_until']})", file=sys.stderr)
+    print(
+        f"[OK] Autorización emitida: {result['auth_code']} (vence {result['valid_until']})",
+        file=sys.stderr,
+    )
 
 
 if __name__ == "__main__":

@@ -41,7 +41,9 @@ class TestScope(unittest.TestCase):
         self.assertTrue(target_matches_asset("209.13.97.59", "209.13.97.59", "ip"))
         self.assertTrue(target_matches_asset("209.13.97.59", "209.13.97.0/24", "network"))
         self.assertFalse(target_matches_asset("209.13.97.60", "209.13.97.59", "ip"))
-        self.assertTrue(target_matches_asset("https://app.lab.local/login", "app.lab.local", "webapp"))
+        self.assertTrue(
+            target_matches_asset("https://app.lab.local/login", "app.lab.local", "webapp")
+        )
         self.assertTrue(target_matches_asset("sub.app.lab.local", "app.lab.local", "domain"))
         self.assertFalse(target_matches_asset("evil-app.lab.local", "app.lab.local", "domain"))
         self.assertFalse(target_matches_asset("127.0.0.1", "209.13.97.59", "ip"))
@@ -160,7 +162,10 @@ texto
         self.assertTrue(any("Ruta interna" in e for e in res["errors"]))
 
     def test_missing_section_and_unresolved(self):
-        bad = self.GOOD.replace("## 9. Historial de Versiones", "## Historial") + "\n{{ pendiente }}\n"
+        bad = (
+            self.GOOD.replace("## 9. Historial de Versiones", "## Historial")
+            + "\n{{ pendiente }}\n"
+        )
         res = self._validate_text(bad)
         self.assertFalse(res["ok"])
 

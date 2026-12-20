@@ -40,7 +40,9 @@ def verify(db_path: str, mark_verified: bool = False, engagement_code: str | Non
 
     eng_id: int | None = None
     if engagement_code:
-        eng_row = conn.execute("SELECT id FROM engagements WHERE code = ?", (engagement_code,)).fetchone()
+        eng_row = conn.execute(
+            "SELECT id FROM engagements WHERE code = ?", (engagement_code,)
+        ).fetchone()
         if not eng_row:
             conn.close()
             raise ValueError(f"No existe el engagement '{engagement_code}'")
@@ -98,7 +100,12 @@ def verify(db_path: str, mark_verified: bool = False, engagement_code: str | Non
         runs = conn.execute(runs_sql + " ORDER BY id", runs_params).fetchall()
         for r in runs:
             p = _resolve(r["manifest_path"])
-            item = {"run_id": r["run_id"], "manifest_path": r["manifest_path"], "tool": r["tool"], "target": r["target"]}
+            item = {
+                "run_id": r["run_id"],
+                "manifest_path": r["manifest_path"],
+                "tool": r["tool"],
+                "target": r["target"],
+            }
             if not p.is_file():
                 item["status"] = "missing"
                 errors.append(f"run {r['run_id']}: manifiesto inexistente {p}")
@@ -115,15 +122,15 @@ def verify(db_path: str, mark_verified: bool = False, engagement_code: str | Non
                             fpath = p.parent / rel
                             if not fpath.is_file() or sha256_file(fpath) != meta.get("sha256"):
                                 item["status"] = "file_mismatch"
-                                errors.append(f"run {r['run_id']}: archivo {rel} ausente o alterado")
+                                errors.append(
+                                    f"run {r['run_id']}: archivo {rel} ausente o alterado"
+                                )
                     except (OSError, ValueError) as exc:
                         item["status"] = "manifest_invalid"
                         errors.append(f"run {r['run_id']}: manifiesto inválido: {exc}")
             runs_report.append(item)
 
-        reports_sql = (
-            "SELECT id, engagement_id, asset_id, report_path, report_format, version, sha256 FROM report_versions"
-        )
+        reports_sql = "SELECT id, engagement_id, asset_id, report_path, report_format, version, sha256 FROM report_versions"
         reports_params: tuple = ()
         if eng_id is not None:
             reports_sql += " WHERE engagement_id = ?"
@@ -131,7 +138,12 @@ def verify(db_path: str, mark_verified: bool = False, engagement_code: str | Non
         reports = conn.execute(reports_sql + " ORDER BY id", reports_params).fetchall()
         for r in reports:
             p = _resolve(r["report_path"])
-            item = {"id": r["id"], "report_path": r["report_path"], "version": r["version"], "format": r["report_format"]}
+            item = {
+                "id": r["id"],
+                "report_path": r["report_path"],
+                "version": r["version"],
+                "format": r["report_format"],
+            }
             if not p.is_file():
                 item["status"] = "missing"
                 errors.append(f"report_version #{r['id']}: archivo inexistente {p}")
@@ -160,17 +172,21 @@ def verify(db_path: str, mark_verified: bool = False, engagement_code: str | Non
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Verificación de integridad de evidencias y reportes.")
+    parser = argparse.ArgumentParser(
+        description="Verificación de integridad de evidencias y reportes."
+    )
     parser.add_argument("--db", default=str(DEFAULT_DB))
     parser.add_argument("--json", action="store_true", help="Salida JSON completa")
-    parser.add_argument("--mark-verified", action="store_true", help="Actualizar columna evidences.verified")
+    parser.add_argument(
+        "--mark-verified", action="store_true", help="Actualizar columna evidences.verified"
+    )
     parser.add_argument("--code", help="Filtrar verificación por engagement (ej: ENG-2026-002)")
     args = parser.parse_args()
 
     try:
         result = verify(args.db, mark_verified=args.mark_verified, engagement_code=args.code)
     except ValueError as exc:
-        raise SystemExit(f"[ERROR] {exc}")
+        raise SystemExit(f"[ERROR] {exc}") from exc
     if args.json:
         emit_json(result)
     else:
@@ -191,4 +207,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

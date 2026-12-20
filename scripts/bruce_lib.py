@@ -15,7 +15,7 @@ import json
 import os
 import re
 import sqlite3
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
@@ -28,13 +28,13 @@ DEFAULT_DB = REPO_ROOT / "db" / "redteam.db"
 # ---------------------------------------------------------------------------
 def utc_now() -> datetime:
     """Devuelve la fecha/hora actual en UTC (timezone-aware)."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def iso_utc(dt: datetime | None = None) -> str:
     """Formatea una fecha como ISO-8601 UTC con sufijo ``Z``."""
     dt = dt or utc_now()
-    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def parse_iso_utc(value: str) -> datetime:
@@ -44,8 +44,8 @@ def parse_iso_utc(value: str) -> datetime:
         value = value[:-1] + "+00:00"
     dt = datetime.fromisoformat(value)
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -166,7 +166,9 @@ def target_matches_asset(target: str, identifier: str, asset_type: str) -> bool:
     return False
 
 
-def find_scope_matches(conn: sqlite3.Connection, engagement_id: int, target: str) -> list[sqlite3.Row]:
+def find_scope_matches(
+    conn: sqlite3.Connection, engagement_id: int, target: str
+) -> list[sqlite3.Row]:
     """Activos del engagement que cubren ``target``, del más específico al más general."""
     rows = conn.execute(
         "SELECT id, identifier, asset_type, os_or_stack FROM assets WHERE engagement_id = ? ORDER BY id",

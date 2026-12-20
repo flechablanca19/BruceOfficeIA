@@ -192,7 +192,9 @@ def main() -> None:
             for a in data["authorizations"]
         )
     else:
-        auth_lines = "- Sin autorizaciones registradas para este alcance; solo aplica recolección pasiva."
+        auth_lines = (
+            "- Sin autorizaciones registradas para este alcance; solo aplica recolección pasiva."
+        )
     scope_block = (
         f"- **Engagement:** `{data['engagement']['code']}`\n"
         f"- **Activo:** `{asset_identifier}`\n"
@@ -221,7 +223,10 @@ def main() -> None:
     markdown_text = render_markdown(context)
     markdown_text, sanitized = sanitize_internal_paths(markdown_text)
     if sanitized:
-        print(f"[WARN] {sanitized} ruta(s) interna(s) redactada(s) en el informe OSINT.", file=sys.stderr)
+        print(
+            f"[WARN] {sanitized} ruta(s) interna(s) redactada(s) en el informe OSINT.",
+            file=sys.stderr,
+        )
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

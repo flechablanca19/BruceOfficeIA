@@ -51,9 +51,7 @@ def _deny(message: str, code: int = 4) -> None:
 
 def _load_authorization(conn: sqlite3.Connection, auth_code: str) -> sqlite3.Row:
     """Busca una autorización por ``auth_code`` o deniega si no existe."""
-    row = conn.execute(
-        "SELECT * FROM authorizations WHERE auth_code = ?", (auth_code,)
-    ).fetchone()
+    row = conn.execute("SELECT * FROM authorizations WHERE auth_code = ?", (auth_code,)).fetchone()
     if not row:
         _deny(f"No existe la autorización '{auth_code}'")
     return row
@@ -101,9 +99,13 @@ def main() -> None:
     parser.add_argument("--target", required=True)
     parser.add_argument("--tool", required=True)
     parser.add_argument("--out-root", default=str(REPO_ROOT / "evidence"))
-    parser.add_argument("--timeout", type=int, default=0, help="Timeout en segundos (0 = sin límite)")
+    parser.add_argument(
+        "--timeout", type=int, default=0, help="Timeout en segundos (0 = sin límite)"
+    )
     parser.add_argument("--note", default="", help="Nota libre para el manifiesto")
-    parser.add_argument("--propagate-exit", action="store_true", help="Devolver el exit code de la herramienta")
+    parser.add_argument(
+        "--propagate-exit", action="store_true", help="Devolver el exit code de la herramienta"
+    )
     parser.add_argument("cmd", nargs=argparse.REMAINDER, help="Comando tras '--'")
     args = parser.parse_args()
 
@@ -165,7 +167,9 @@ def main() -> None:
             "stderr_bytes": len(stderr),
             "secret_pattern_warnings": warnings,
         }
-        meta_path = write_private(run_dir / "meta.json", json.dumps(meta, indent=2, ensure_ascii=False))
+        meta_path = write_private(
+            run_dir / "meta.json", json.dumps(meta, indent=2, ensure_ascii=False)
+        )
 
         manifest = {
             "manifest_version": 1,
@@ -177,9 +181,15 @@ def main() -> None:
                 "meta.json": {"sha256": sha256_file(meta_path), "size": meta_path.stat().st_size},
             },
         }
-        manifest_path = write_private(run_dir / "manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False))
+        manifest_path = write_private(
+            run_dir / "manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False)
+        )
         manifest_sha = sha256_file(manifest_path)
-        manifest_rel = str(manifest_path.resolve().relative_to(REPO_ROOT)) if manifest_path.resolve().is_relative_to(REPO_ROOT) else str(manifest_path)
+        manifest_rel = (
+            str(manifest_path.resolve().relative_to(REPO_ROOT))
+            if manifest_path.resolve().is_relative_to(REPO_ROOT)
+            else str(manifest_path)
+        )
 
         conn.execute(
             """

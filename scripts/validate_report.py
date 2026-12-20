@@ -62,20 +62,20 @@ def validate(
     warnings: list[str] = []
     text = file_path.read_text(encoding="utf-8", errors="replace")
 
-    for label, pattern in REQUIRED_SECTIONS:
-        if not re.search(pattern, text, flags=re.MULTILINE):
+    for label, required_pattern in REQUIRED_SECTIONS:
+        if not re.search(required_pattern, text, flags=re.MULTILINE):
             errors.append(f"Falta sección obligatoria: {label}")
 
     if UNRESOLVED_TEMPLATE.search(text):
         errors.append("Hay marcadores de plantilla sin resolver ({{ }}, {% }).")
 
     secret_hits = find_secret_hits(text)
-    for name, _preview in secret_hits:
-        errors.append(f"Posible secreto detectado en el informe: {name}")
+    for secret_name, _preview in secret_hits:
+        errors.append(f"Posible secreto detectado en el informe: {secret_name}")
 
-    for name, pattern in INTERNAL_PATH_PATTERNS:
-        if pattern.search(text):
-            errors.append(f"Ruta interna de estación de trabajo detectada ({name}).")
+    for path_name, path_pattern in INTERNAL_PATH_PATTERNS:
+        if path_pattern.search(text):
+            errors.append(f"Ruta interna de estación de trabajo detectada ({path_name}).")
 
     cvss_checked = 0
     for score_str, vector in CVSS_PAIR_RE.findall(text):
@@ -126,9 +126,13 @@ def validate(
                             "SELECT 1 FROM findings WHERE finding_code = ?", (code,)
                         ).fetchone()
                     if not row:
-                        errors.append(f"Código de hallazgo referenciado no existe en SQLite: {code}")
+                        errors.append(
+                            f"Código de hallazgo referenciado no existe en SQLite: {code}"
+                        )
 
-                cve_rows = conn.execute("SELECT cve_id, verified_source, finding_id FROM cve_references").fetchall()
+                cve_rows = conn.execute(
+                    "SELECT cve_id, verified_source, finding_id FROM cve_references"
+                ).fetchall()
                 known = {r["cve_id"]: r for r in cve_rows}
                 for cve in cves:
                     if cve not in known:
@@ -155,7 +159,9 @@ def main() -> None:
     parser.add_argument("--file", required=True)
     parser.add_argument("--db", default=None, help=f"Ruta BD (ej: {DEFAULT_DB})")
     parser.add_argument("--code", help="Código de engagement para validar referencias")
-    parser.add_argument("--strict", action="store_true", help="Convertir advertencias de CVE en errores")
+    parser.add_argument(
+        "--strict", action="store_true", help="Convertir advertencias de CVE en errores"
+    )
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 

@@ -93,7 +93,9 @@ def migrate(db_path: Path, dry_run: bool = False) -> list[str]:
                 INSERT INTO agent_logs (engagement_id, agent_name, action_summary, approved_by_user, result)
                 VALUES (NULL, 'db-engineer', ?, 1, 'ok')
                 """,
-                (f"[MIGRACION-ESQUEMA {iso_utc()}] Migración aditiva aplicada: {len(actions)} operaciones.",),
+                (
+                    f"[MIGRACION-ESQUEMA {iso_utc()}] Migración aditiva aplicada: {len(actions)} operaciones.",
+                ),
             )
         conn.commit()
     finally:
@@ -118,7 +120,9 @@ def main() -> None:
     prefix = "[DRY-RUN] " if args.dry_run else "[OK] "
     for action in actions:
         print(prefix + action)
-    print(prefix + f"{len(actions)} operación(es)." + ("" if args.dry_run else " Migración aplicada."))
+    print(
+        prefix + f"{len(actions)} operación(es)." + ("" if args.dry_run else " Migración aplicada.")
+    )
 
 
 if __name__ == "__main__":

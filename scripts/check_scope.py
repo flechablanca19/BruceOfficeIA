@@ -33,12 +33,12 @@ def main() -> None:
         conn = connect_db(args.db, readonly=True)
     except Exception as exc:  # noqa: BLE001 - se reporta cualquier fallo de apertura
         print(f"[ERROR] {exc}", file=sys.stderr)
-        raise SystemExit(3)
+        raise SystemExit(3) from None
     try:
         result = check_scope(conn, args.code, args.target)
     except ValueError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
-        raise SystemExit(3)
+        raise SystemExit(3) from None
     finally:
         conn.close()
 

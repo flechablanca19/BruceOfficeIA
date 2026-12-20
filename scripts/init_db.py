@@ -49,13 +49,17 @@ def insert_seed_data(conn: sqlite3.Connection) -> None:
             "reporting",
         ),
     )
-    eng_id = cur.execute(
-        "SELECT id FROM engagements WHERE code = 'ENG-2026-001'"
-    ).fetchone()[0]
+    eng_id = cur.execute("SELECT id FROM engagements WHERE code = 'ENG-2026-001'").fetchone()[0]
 
     # 2. Activos
     assets_data = [
-        (eng_id, "192.168.56.101", "host", "Ubuntu 24.04 / OpenSSH / Apache 2.4", "Servidor web de laboratorio"),
+        (
+            eng_id,
+            "192.168.56.101",
+            "host",
+            "Ubuntu 24.04 / OpenSSH / Apache 2.4",
+            "Servidor web de laboratorio",
+        ),
         (eng_id, "https://app.lab.local", "webapp", "PHP 8.2 / MariaDB", "Portal administrativo"),
     ]
     for a in assets_data:
@@ -126,9 +130,7 @@ def insert_seed_data(conn: sqlite3.Connection) -> None:
             f,
         )
 
-    fnd1_id = cur.execute(
-        "SELECT id FROM findings WHERE finding_code = 'FND-001'"
-    ).fetchone()[0]
+    fnd1_id = cur.execute("SELECT id FROM findings WHERE finding_code = 'FND-001'").fetchone()[0]
 
     # 4. Evidencia de prueba
     sample_hash = hashlib.sha256(b"demo-evidence-fnd-001").hexdigest()
@@ -164,7 +166,9 @@ def insert_seed_data(conn: sqlite3.Connection) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Inicializar base de datos SQLite de Red Team.")
-    parser.add_argument("--db", default=os.getenv("DB_PATH", "./db/redteam.db"), help="Ruta de la BD")
+    parser.add_argument(
+        "--db", default=os.getenv("DB_PATH", "./db/redteam.db"), help="Ruta de la BD"
+    )
     parser.add_argument("--schema", default="./db/schema.sql", help="Ruta del archivo schema.sql")
     parser.add_argument("--seed", action="store_true", help="Insertar datos de prueba")
     args = parser.parse_args()

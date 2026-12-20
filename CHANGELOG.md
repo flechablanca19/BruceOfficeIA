@@ -37,6 +37,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   refuerza.
 - `scripts/prune_reports.py` incorpora type hints en funciones auxiliares.
 - `README.md` ampliado con índice de documentación y arquitectura.
+- Formateo con Black (línea 100) y correcciones Ruff (UP017 `datetime.UTC`,
+  imports sin uso, B904 `raise ... from`) y Mypy (tipado de patrones y guardas
+  `isinstance`) en `scripts/` y `tests/`.
 
 ### Eliminado
 - `osint_pasivo/` (evidencia OSINT de IPs reales) y artefactos basura

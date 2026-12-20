@@ -88,9 +88,7 @@ def _resolve_report(rel_path: str) -> Path:
     try:
         p.relative_to(REPORTS_DIR)
     except ValueError as exc:
-        raise SystemExit(
-            f"[ERROR] Ruta de informe fuera de reports/: {rel_path}"
-        ) from exc
+        raise SystemExit(f"[ERROR] Ruta de informe fuera de reports/: {rel_path}") from exc
     return p
 
 
@@ -150,10 +148,7 @@ def plan_evidence_repair(
         if report_family(r) == "pentest" and r["report_format"] == "md":
             kept_map[(int(r["engagement_id"]), r["asset_id"])] = r
 
-    rows = [
-        dict(r)
-        for r in conn.execute(
-            """
+    rows = [dict(r) for r in conn.execute("""
             SELECT e.id AS evidence_id, e.finding_id, e.file_path, e.tool, e.target,
                    e.collected_at, e.verified, e.caption,
                    f.engagement_id, f.asset_id, a.identifier AS asset_identifier
@@ -162,9 +157,7 @@ def plan_evidence_repair(
             LEFT JOIN assets a ON a.id = f.asset_id
             WHERE e.file_path LIKE 'reports/%'
             ORDER BY e.id
-            """
-        ).fetchall()
-    ]
+            """).fetchall()]
 
     stale: list[dict] = []
     for r in rows:
@@ -268,7 +261,9 @@ def main() -> None:
             group_rows = [r for r in rows if group_key(r) == (eng_id, asset_id, family)]
             best = max(parse_version(str(r["version"])) for r in group_rows)
             label = "engagement" if asset_id is None else f"asset #{asset_id}"
-            print(f"  [KEEP] eng={eng_id} {label} family={family} version={best} filas={len([r for r in group_rows if parse_version(str(r['version'])) == best])}")
+            print(
+                f"  [KEEP] eng={eng_id} {label} family={family} version={best} filas={len([r for r in group_rows if parse_version(str(r['version'])) == best])}"
+            )
 
         for r in removed_rows:
             print(

@@ -23,7 +23,7 @@ import argparse
 import re
 import sqlite3
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -32,7 +32,7 @@ from bruce_lib import DEFAULT_DB, connect_db, parse_iso_utc  # noqa: E402
 
 def _today_utc() -> str:
     """Fecha actual UTC en formato ``YYYY-MM-DD``."""
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return datetime.now(UTC).strftime("%Y-%m-%d")
 
 
 def plan_closure(conn: sqlite3.Connection, code: str, end_date: str) -> dict:
@@ -41,7 +41,7 @@ def plan_closure(conn: sqlite3.Connection, code: str, end_date: str) -> dict:
     if not eng:
         raise SystemExit(f"[ERROR] No existe el engagement '{code}'")
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     rows = conn.execute(
         "SELECT id, auth_code, status, valid_until FROM authorizations "
         "WHERE engagement_id = ? ORDER BY id",
@@ -73,11 +73,15 @@ def plan_closure(conn: sqlite3.Connection, code: str, end_date: str) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Cierra un engagement y desactiva sus autorizaciones.")
+    parser = argparse.ArgumentParser(
+        description="Cierra un engagement y desactiva sus autorizaciones."
+    )
     parser.add_argument("--code", required=True, help="Código del engagement, ej. ENG-2026-002")
     parser.add_argument("--db", default=str(DEFAULT_DB))
     parser.add_argument("--end-date", default=_today_utc(), help="Fecha de cierre YYYY-MM-DD (UTC)")
-    parser.add_argument("--apply", action="store_true", help="Aplica los cambios (sin esto es dry-run)")
+    parser.add_argument(
+        "--apply", action="store_true", help="Aplica los cambios (sin esto es dry-run)"
+    )
     args = parser.parse_args()
 
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.end_date):
