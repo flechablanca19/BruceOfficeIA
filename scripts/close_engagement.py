@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import sqlite3
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,10 +31,12 @@ from bruce_lib import DEFAULT_DB, connect_db, parse_iso_utc  # noqa: E402
 
 
 def _today_utc() -> str:
+    """Fecha actual UTC en formato ``YYYY-MM-DD``."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
-def plan_closure(conn, code: str, end_date: str) -> dict:
+def plan_closure(conn: sqlite3.Connection, code: str, end_date: str) -> dict:
+    """Calcula (sin aplicar) el cierre del engagement y el estado de sus autorizaciones."""
     eng = conn.execute("SELECT * FROM engagements WHERE code = ?", (code,)).fetchone()
     if not eng:
         raise SystemExit(f"[ERROR] No existe el engagement '{code}'")

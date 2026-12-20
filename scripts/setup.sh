@@ -36,6 +36,7 @@ done
 mkdir -p backups evidence reports config db templates
 chmod 700 db config reports backups evidence 2>/dev/null || true
 chmod +x scripts/*.py scripts/*.sh 2>/dev/null || true
+chmod 700 scripts/set_openrouter_key.sh 2>/dev/null || true
 
 if [[ ! -f .env ]]; then
   if [[ -f .env.example ]]; then

@@ -1,7 +1,8 @@
 # BruceOfficeV1.0
 
-Laboratorio de Red Team y Ciberseguridad con trazabilidad en SQLite: autorizaciones,
-evidencia con SHA-256, hallazgos, referencias CVE, informes y OSINT pasivo.
+Laboratorio de Red Team y Ciberseguridad con trazabilidad en SQLite: autorizaciones
+human-in-the-loop, evidencia con integridad SHA-256, hallazgos verificados,
+referencias CVE, OSINT pasivo e informes reproducibles en Markdown/PDF.
 
 > **Uso autorizado únicamente.** Toda prueba activa requiere autorización registrada
 > (`scripts/authorize.py`) y aprobación explícita del Operador. No almacenar
@@ -17,26 +18,66 @@ bash scripts/secret_scan.sh            # escaneo de secretos (no imprime valores
 python3 scripts/verify_evidence.py --code ENG-2026-002
 ```
 
+Requisitos: Python ≥ 3.11, Bash y SQLite 3. Node.js ≥ 18 solo para `bridge/`.
+Dependencias Python en `requirements.txt` (`pip install --user -r requirements.txt`).
+
+## Arquitectura
+
+```text
+ Operador (humano)
+      │ aprueba / autoriza
+      ▼
+ admin-general ──delega──► 8 especialistas (agents/)
+      │
+      ├─► scripts/ (Python/Bash)  ──►  db/redteam.db (SQLite)
+      │        │                          ▲
+      │        └── evidencia + SHA-256 ───┘
+      ├─► MCP kali-linux (SSH)  ──►  herramientas activas (nmap, nikto, ...)
+      └─► bridge/ (Node.js)  ◄──►  OpenWebUI  ◄──►  Navegador
+```
+
+Detalle técnico en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
 ## Flujo operativo
 
 | Fase | Herramientas |
 | :--- | :--- |
-| 0. Alcance y autorización | `scripts/authorize.py`, `scripts/check_scope.py` |
-| 1. Reconocimiento | `scripts/osint_collect.py` (OSINT pasivo), salidas crudas en `evidence/` |
+| 0. Alcance y autorización | `scripts/check_scope.py`, `scripts/authorize.py` |
+| 1. Reconocimiento (OSINT pasivo) | `scripts/osint_collect.py`, salidas crudas en `evidence/` |
 | 2. Ejecución controlada | `scripts/run_evidence.py` (gate de autorización + manifiesto SHA-256) |
 | 3. Análisis y registro | `scripts/parse_tools.py`, `cvss_util.py`, `import_nmap.py` |
 | 4. Informes y cierre | `scripts/generate_report.py`, `generate_osint_report.py`, `validate_report.py`, `close_engagement.py` |
 
+Procedimiento completo en [`docs/OPERACIONES.md`](docs/OPERACIONES.md).
+
 ## Estructura
 
-- `agents/` — definiciones de los 9 agentes del equipo.
-- `templates/` — checklist PTES y plantillas de informe/revisión.
-- `scripts/` — gates, evidencia, parsers, informes y utilidades.
-- `db/redteam.db` — activos, autorizaciones, evidencias, hallazgos, OSINT, informes.
-- `evidence/<ENG>/` — evidencia cruda y manifiestos (permisos 0600).
-- `reports/` — informes vigentes (md + pdf + `.sha256`).
-- `docs/OPERACIONES.md` — procedimiento detallado y reglas críticas.
-- `bridge/` — puente OpenWebUI ↔ OpenCode.
+- `agents/` — definiciones de los 9 agentes del equipo ([`docs/AGENTS.md`](docs/AGENTS.md)).
+- `bridge/` — puente OpenWebUI ↔ OpenCode ([`bridge/README.md`](bridge/README.md)).
+- `config/` — configuración local (layout Pixel Office; secretos ignorados).
+- `db/` — `schema.sql` (esquema v2) y `redteam.db` local (ignorada por git).
+- `docs/` — documentación técnica y operativa.
+- `scripts/` — gates, evidencia, parsers, informes y utilidades; `scripts/archive/`
+  guarda scripts one-off históricos.
+- `templates/` — plantillas Jinja2 de informe, checklist PTES y revisión.
+- `tests/` — pruebas unitarias (`unittest`).
+- `evidence/<ENG>/`, `reports/`, `backups/` — datos generados (ignorados por git).
+
+## Documentación
+
+| Documento | Contenido |
+| :--- | :--- |
+| [`docs/OPERACIONES.md`](docs/OPERACIONES.md) | Procedimiento por fases, reglas críticas, rotación de claves |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Principios de diseño, componentes, flujo de datos |
+| [`docs/DATABASE.md`](docs/DATABASE.md) | Esquema SQLite v2: 12 tablas, relaciones, consultas |
+| [`docs/SCRIPTS.md`](docs/SCRIPTS.md) | Catálogo de scripts y códigos de salida |
+| [`docs/AGENTS.md`](docs/AGENTS.md) | Equipo de agentes, reglas y delegación |
+| [`docs/kali-ssh-setup.md`](docs/kali-ssh-setup.md) | Configuración de llave SSH hacia Kali Linux |
+| [`docs/backup-verify.md`](docs/backup-verify.md) | Verificación y restauración de respaldos |
+| [`docs/systemd-pixel-office.md`](docs/systemd-pixel-office.md) | Servicio systemd de Pixel Office |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Estándares, flujo de trabajo y comprobaciones |
+| [`SECURITY.md`](SECURITY.md) | Modelo de seguridad y reporte de vulnerabilidades |
+| [`CHANGELOG.md`](CHANGELOG.md) | Historial de cambios |
 
 ## Retención (política 2026-12-19)
 
@@ -56,3 +97,8 @@ python3 scripts/prune_reports.py --apply
 - Rotación de la API key de OpenRouter: `./scripts/set_openrouter_key.sh`
   (lectura oculta por teclado) y luego `pm2 restart openwebui-opencode-bridge`.
 - Respaldos cifrados opcionales: `./scripts/backup_workspace.sh --method gpg`.
+- Reporte de vulnerabilidades: ver [`SECURITY.md`](SECURITY.md).
+
+## Licencia
+
+MIT — ver [`LICENSE`](LICENSE).

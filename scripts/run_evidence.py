@@ -20,6 +20,7 @@ import json
 import os
 import secrets
 import shlex
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -43,11 +44,13 @@ from bruce_lib import (  # noqa: E402
 
 
 def _deny(message: str, code: int = 4) -> None:
+    """Aborta la ejecución con código de salida ``code`` y mensaje ``[DENY]``."""
     print(f"[DENY] {message}", file=sys.stderr)
     raise SystemExit(code)
 
 
-def _load_authorization(conn, auth_code: str):
+def _load_authorization(conn: sqlite3.Connection, auth_code: str) -> sqlite3.Row:
+    """Busca una autorización por ``auth_code`` o deniega si no existe."""
     row = conn.execute(
         "SELECT * FROM authorizations WHERE auth_code = ?", (auth_code,)
     ).fetchone()
@@ -56,7 +59,8 @@ def _load_authorization(conn, auth_code: str):
     return row
 
 
-def _validate(conn, args, auth) -> None:
+def _validate(conn: sqlite3.Connection, args: argparse.Namespace, auth: sqlite3.Row) -> None:
+    """Valida vigencia, alcance, activo y herramienta; deniega si algo no cuadra."""
     eng = get_engagement(conn, args.code)
     if auth["engagement_id"] != eng["id"]:
         _deny("La autorización no pertenece al engagement indicado")

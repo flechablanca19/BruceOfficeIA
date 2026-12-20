@@ -1,9 +1,0 @@
-dato,fuente,url,fecha_consulta
-CT crt.sh reintento,crt.sh,https://crt.sh/?q=200.70.46.202&output=json,2026-12-19T16:40:39Z
-Wayback CDX,archive.org,http://web.archive.org/cdx/search/cdx?url=200.70.46.202&output=json&limit=50,2026-12-19T16:41:19Z
-Robtex ipquery,robtex,https://freeapi.robtex.com/ipquery/200.70.46.202,2026-12-19T16:41:24Z
-Geolocalización/ASN,ipinfo,https://ipinfo.io/200.70.46.202/json,2026-12-19T16:41:26Z
-urlscan,pasivo,https://urlscan.io/api/v1/search/?q=ip:200.70.46.202,2026-12-19T16:41:27Z
-Reputación GreyNoise,greynoise,https://api.greynoise.io/v3/community/200.70.46.202,2026-12-19T16:41:28Z
-Dorks reintento,bing/ddg,https://www.bing.com/search?q=200.70.46.202,2026-12-19T16:41:31Z
-Contexto dominio certificado,dns.google/crt.sh,aguasrionegrinas.com.ar,2026-12-19T16:41:33Z

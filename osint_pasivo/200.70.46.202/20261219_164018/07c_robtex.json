@@ -1,7 +1,0 @@
-# Fuente: Robtex free API (pasivo)
-# URL: https://freeapi.robtex.com/ipquery/200.70.46.202
-# Fecha consulta: 2026-12-19T16:41:24Z
-# Comando: GET https://freeapi.robtex.com/ipquery/200.70.46.202
-# ---
-HTTP 200
-{"status":"ok","city":"Balcarce","country":"AR","as":10834,"bgproute":"200.70.0.0/16","asname":"AS10834","asdesc":"TELEFONICA-ARGENTINA","whoisdesc":"LACNIC generated autnum for Telefonica de Argentina","routedesc":"Telefonica Empresas"}

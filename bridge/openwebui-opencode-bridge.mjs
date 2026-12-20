@@ -17,6 +17,10 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_DIRECTORY = path.resolve(SCRIPT_DIR, "..");
 
 const PORT = Number(process.env.BRIDGE_PORT || 5050);
 const HOST = process.env.BRIDGE_HOST || "127.0.0.1";
@@ -41,9 +45,7 @@ const CORS_ORIGINS = new Set(
 const AGENT = process.env.OPENCODE_AGENT || "admin-general";
 const MODEL_PROVIDER = process.env.OPENCODE_MODEL_PROVIDER || "openrouter";
 const MODEL_ID = process.env.OPENCODE_MODEL_ID || "z-ai/glm-5.3:free";
-const DIRECTORY =
-  process.env.OPENCODE_DIRECTORY ||
-  "/home/soporte/Escritorio/BruceOfficeV1.0";
+const DIRECTORY = process.env.OPENCODE_DIRECTORY || DEFAULT_DIRECTORY;
 const CLI =
   process.env.OPENCODE_CLI || "/opt/OpenCode/resources/opencode-cli";
 const SERVICE_JSON =

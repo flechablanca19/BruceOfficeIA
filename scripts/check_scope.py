@@ -31,7 +31,7 @@ def main() -> None:
 
     try:
         conn = connect_db(args.db, readonly=True)
-    except (FileNotFoundError, Exception) as exc:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001 - se reporta cualquier fallo de apertura
         print(f"[ERROR] {exc}", file=sys.stderr)
         raise SystemExit(3)
     try:

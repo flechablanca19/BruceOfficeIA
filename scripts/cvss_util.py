@@ -59,6 +59,7 @@ def cvss31_base_score(vector: str) -> float:
 
 
 def severity_from_score(score: float) -> str:
+    """Clasifica una puntuación CVSS en Critical/High/Medium/Low/Info."""
     if score <= 0:
         return "Info"
     if score < 4.0:

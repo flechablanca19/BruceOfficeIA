@@ -43,10 +43,12 @@ DEFAULT_RECOMMENDATIONS = """- Re-consultar las fuentes antes de cualquier decis
 
 
 def _rows(conn: sqlite3.Connection, sql: str, params: tuple = ()) -> list[dict]:
+    """Ejecuta una consulta y devuelve las filas como diccionarios."""
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
 
 
 def _rel(path: Path) -> str:
+    """Devuelve la ruta relativa al repo si es posible, o la absoluta."""
     resolved = path.resolve()
     try:
         return str(resolved.relative_to(REPO_ROOT.resolve()))
@@ -55,6 +57,7 @@ def _rel(path: Path) -> str:
 
 
 def fetch_data(db_path: str, code: str, asset_id: int | None) -> dict:
+    """Recopila fuentes, afirmaciones OSINT, autorizaciones y versiones desde SQLite."""
     conn = connect_db(db_path, readonly=True)
     try:
         eng = dict(get_engagement(conn, code))
@@ -127,6 +130,7 @@ def fetch_data(db_path: str, code: str, asset_id: int | None) -> dict:
 
 
 def render_markdown(context: dict) -> str:
+    """Renderiza la plantilla Jinja2 del informe OSINT y devuelve Markdown."""
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATE_DIR)),
         autoescape=False,

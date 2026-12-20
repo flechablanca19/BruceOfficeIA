@@ -77,6 +77,7 @@ DEFAULT_LIMITATIONS = """- Evaluación no destructiva: no se ejecutó explotaci�
 
 
 def is_context_finding(row: dict) -> bool:
+    """True si el hallazgo es un registro Info de contexto (no vulnerabilidad)."""
     if row["severity"] != "Info":
         return False
     haystack = f"{row['title'] or ''} {row['description'] or ''}".lower()
@@ -84,6 +85,7 @@ def is_context_finding(row: dict) -> bool:
 
 
 def calculate_overall_risk(counts: dict[str, int]) -> str:
+    """Deriva el riesgo global del engagement a partir de los conteos por severidad."""
     for sev, label in [("Critical", "CRÍTICO"), ("High", "ALTO"), ("Medium", "MEDIO"), ("Low", "BAJO")]:
         if counts[sev] > 0:
             return label
@@ -91,10 +93,12 @@ def calculate_overall_risk(counts: dict[str, int]) -> str:
 
 
 def _rows(conn: sqlite3.Connection, sql: str, params: tuple = ()) -> list[dict]:
+    """Ejecuta una consulta y devuelve las filas como diccionarios."""
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
 
 
 def _safe_optional_rows(conn: sqlite3.Connection, sql: str, params: tuple = ()) -> list[dict]:
+    """Como ``_rows`` pero devuelve ``[]`` si la tabla/columna no existe (esquema antiguo)."""
     try:
         return _rows(conn, sql, params)
     except sqlite3.OperationalError:
@@ -102,6 +106,7 @@ def _safe_optional_rows(conn: sqlite3.Connection, sql: str, params: tuple = ()) 
 
 
 def _enrich_finding(f: dict, evidences: list[dict], cve_refs: list[dict]) -> dict:
+    """Adjunta evidencias/CVEs y campos derivados para la plantilla Markdown."""
     f = dict(f)
     f["evidences"] = evidences
     f["cve_refs"] = cve_refs
@@ -121,6 +126,7 @@ def fetch_engagement_data(
     asset_id: int | None = None,
     include_context_findings: bool = False,
 ) -> dict:
+    """Recopila engagement, activos, hallazgos, evidencias y autorizaciones desde SQLite."""
     conn = connect_db(db_path, readonly=True)
     try:
         eng = dict(get_engagement(conn, engagement_code))
@@ -251,6 +257,7 @@ def fetch_engagement_data(
 
 
 def build_remediation_plan(findings: list[dict]) -> str:
+    """Construye la sección Markdown del plan de remediación priorizado."""
     if not findings:
         return "_Sin plan de remediación: no hay hallazgos técnicos registrados._"
     lines = []
@@ -271,6 +278,7 @@ def build_context(
     summary_text: str | None = None,
     limitations_text: str | None = None,
 ) -> dict:
+    """Construye el contexto completo que consume la plantilla Jinja2."""
     eng = data["engagement"]
     asset = data["selected_asset"]
     if asset:
@@ -319,6 +327,7 @@ def build_context(
 
 
 def render_markdown(context: dict) -> str:
+    """Renderiza la plantilla Jinja2 del informe y devuelve Markdown."""
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATE_DIR)),
         autoescape=False,
@@ -331,6 +340,7 @@ def render_markdown(context: dict) -> str:
 
 
 def export_to_pdf(markdown_text: str, pdf_path: Path) -> None:
+    """Convierte Markdown a PDF con WeasyPrint y aplica permisos 0600."""
     try:
         import markdown as md
         from weasyprint import CSS, HTML
@@ -347,6 +357,7 @@ def export_to_pdf(markdown_text: str, pdf_path: Path) -> None:
 
 
 def _rel(path: Path) -> str:
+    """Devuelve la ruta relativa al repo si es posible, o la absoluta."""
     resolved = path.resolve()
     try:
         return str(resolved.relative_to(REPO_ROOT.resolve()))
@@ -362,6 +373,7 @@ def register_version(
     version: str,
     notes: str,
 ) -> None:
+    """Registra versiones (md/pdf) y hashes en ``report_versions`` + ``agent_logs``."""
     conn = connect_db(db_path, readonly=False)
     try:
         for fmt, path in outputs:

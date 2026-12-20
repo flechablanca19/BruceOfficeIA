@@ -15,7 +15,7 @@ OpenWebUI (contenedor, red host)
 Bridge (Node.js, pm2)  ← este directorio
    │  API HTTP de OpenCode · http://127.0.0.1:<puerto dinámico>
    ▼
-OpenCode · agente admin-general · modelo openrouter/free
+OpenCode · agente admin-general · modelo openrouter/z-ai/glm-5.3:free
    │  MCP (stdio por SSH)
    ▼
 Kali Linux 192.168.68.102 · API 127.0.0.1:5000
@@ -87,7 +87,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8090/
 | `BRIDGE_CORS_ORIGINS` | `http://127.0.0.1:8090,http://localhost:8090` | Orígenes CORS permitidos exactos, separados por comas (vacío = ninguno) |
 | `OPENCODE_AGENT` | `admin-general` | Agente que atiende el chat |
 | `OPENCODE_MODEL_PROVIDER` | `openrouter` | Proveedor del modelo |
-| `OPENCODE_MODEL_ID` | `openrouter/free` | Modelo del agente |
+| `OPENCODE_MODEL_ID` | `z-ai/glm-5.3:free` | Modelo del agente |
 | `OPENCODE_DIRECTORY` | `/home/soporte/Escritorio/BruceOfficeV1.0` | Directorio de trabajo |
 | `OPENCODE_BASE_URL` | autodetectado | Fuerza la URL del servicio OpenCode |
 | `OPENCODE_PASSWORD` | leído de `service.json` | Contraseña Basic de OpenCode |

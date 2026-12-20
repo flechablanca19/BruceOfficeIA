@@ -1,0 +1,57 @@
+[project]
+name = "bruceoffice"
+version = "1.0.0"
+description = "Laboratorio de Red Team y Ciberseguridad con trazabilidad en SQLite: autorizaciones, evidencia con SHA-256, hallazgos, CVE, informes y OSINT pasivo."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "jinja2>=3.1",
+    "markdown>=3.5",
+    "weasyprint>=60",
+    "requests>=2.31",
+    "dnspython>=2.4",
+]
+
+# ---------------------------------------------------------------------------
+# Ruff (linter + formatter)
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [
+    "agency-agents",
+    "opencode-pixel-office",
+    "scripts/archive",
+    "db",
+    "evidence",
+    "reports",
+    "backups",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+# ---------------------------------------------------------------------------
+# Black (formatter)
+# ---------------------------------------------------------------------------
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+extend-exclude = "scripts/archive"
+
+# ---------------------------------------------------------------------------
+# Mypy (tipado estático, gradual)
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+exclude = ["scripts/archive/"]
+
+# ---------------------------------------------------------------------------
+# Pytest (los tests también son ejecutables con unittest)
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

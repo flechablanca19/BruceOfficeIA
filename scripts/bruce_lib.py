@@ -17,7 +17,7 @@ import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB = REPO_ROOT / "db" / "redteam.db"
@@ -27,15 +27,18 @@ DEFAULT_DB = REPO_ROOT / "db" / "redteam.db"
 # Fechas / hashing / JSON
 # ---------------------------------------------------------------------------
 def utc_now() -> datetime:
+    """Devuelve la fecha/hora actual en UTC (timezone-aware)."""
     return datetime.now(timezone.utc)
 
 
 def iso_utc(dt: datetime | None = None) -> str:
+    """Formatea una fecha como ISO-8601 UTC con sufijo ``Z``."""
     dt = dt or utc_now()
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def parse_iso_utc(value: str) -> datetime:
+    """Parsea una fecha ISO-8601 (con ``Z`` o offset) a ``datetime`` UTC."""
     value = value.strip()
     if value.endswith("Z"):
         value = value[:-1] + "+00:00"
@@ -46,10 +49,12 @@ def parse_iso_utc(value: str) -> datetime:
 
 
 def sha256_bytes(data: bytes) -> str:
+    """Calcula el SHA-256 hexadecimal de un bloque de bytes."""
     return hashlib.sha256(data).hexdigest()
 
 
 def sha256_file(path: Path | str, chunk_size: int = 65536) -> str:
+    """Calcula el SHA-256 hexadecimal de un archivo por bloques."""
     h = hashlib.sha256()
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(chunk_size), b""):
@@ -58,6 +63,7 @@ def sha256_file(path: Path | str, chunk_size: int = 65536) -> str:
 
 
 def canonical_json(obj: object) -> str:
+    """Serializa a JSON canónico (claves ordenadas, sin espacios, UTF-8)."""
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
@@ -81,12 +87,11 @@ def write_private(path: Path | str, content: str | bytes) -> Path:
 # SQLite
 # ---------------------------------------------------------------------------
 def connect_db(db_path: Path | str | None = None, readonly: bool = False) -> sqlite3.Connection:
+    """Abre la base SQLite con ``foreign_keys`` activado y filas tipo ``Row``."""
     path = Path(db_path) if db_path else DEFAULT_DB
     if not path.is_file():
         raise FileNotFoundError(f"No existe la base de datos: {path}")
     if readonly:
-        from urllib.parse import quote
-
         uri = f"file:{quote(str(path.resolve()))}?mode=ro"
         conn = sqlite3.connect(uri, uri=True)
     else:
@@ -97,6 +102,7 @@ def connect_db(db_path: Path | str | None = None, readonly: bool = False) -> sql
 
 
 def get_engagement(conn: sqlite3.Connection, code: str) -> sqlite3.Row:
+    """Devuelve la fila del engagement por código o lanza ``ValueError``."""
     row = conn.execute("SELECT * FROM engagements WHERE code = ?", (code,)).fetchone()
     if not row:
         raise ValueError(f"No existe el engagement '{code}'")
@@ -161,11 +167,21 @@ def target_matches_asset(target: str, identifier: str, asset_type: str) -> bool:
 
 
 def find_scope_matches(conn: sqlite3.Connection, engagement_id: int, target: str) -> list[sqlite3.Row]:
+    """Activos del engagement que cubren ``target``, del más específico al más general."""
     rows = conn.execute(
         "SELECT id, identifier, asset_type, os_or_stack FROM assets WHERE engagement_id = ? ORDER BY id",
         (engagement_id,),
     ).fetchall()
-    return [r for r in rows if target_matches_asset(target, r["identifier"], r["asset_type"])]
+    matches = [r for r in rows if target_matches_asset(target, r["identifier"], r["asset_type"])]
+
+    def _specificity(row: sqlite3.Row) -> tuple[int, int]:
+        ident = (row["identifier"] or "").strip()
+        target_s = (target or "").strip()
+        # 0 = coincidencia exacta (IP/host/URL), 1 = CIDR o subdominio
+        exact = ident == target_s or extract_host(ident) == extract_host(target_s)
+        return (0 if exact else 1, int(row["id"]))
+
+    return sorted(matches, key=_specificity)
 
 
 def check_scope(conn: sqlite3.Connection, engagement_code: str, target: str) -> dict:
@@ -220,6 +236,7 @@ def sanitize_internal_paths(text: str) -> tuple[str, int]:
 
 
 def find_secret_hits(text: str) -> list[tuple[str, str]]:
+    """Devuelve ``(patrón, vista_parcial)`` por cada posible secreto encontrado."""
     hits: list[tuple[str, str]] = []
     for name, pat in SECRET_PATTERNS:
         for m in pat.finditer(text or ""):
@@ -231,4 +248,5 @@ def find_secret_hits(text: str) -> list[tuple[str, str]]:
 # Utilidades de consola
 # ---------------------------------------------------------------------------
 def emit_json(obj: object) -> None:
+    """Imprime ``obj`` como JSON legible ordenado por claves en stdout."""
     print(json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True))

@@ -42,6 +42,7 @@ _TARGET_RE = re.compile(r"^\+\s+Target\s+(?P<key>\w+):\s+(?P<value>.+?)\s*$")
 
 
 def parse_nikto(text: str) -> dict:
+    """Parsea la salida de Nikto y extrae objetivo, servidor y registros con CVE/OSVDB."""
     targets: dict[str, str] = {}
     records: list[dict] = []
     server = None
@@ -76,6 +77,7 @@ def parse_nikto(text: str) -> dict:
 
 
 def parse_gobuster(text: str) -> dict:
+    """Parsea la salida de Gobuster y agrupa las entradas por código de estado."""
     entries: list[dict] = []
     for line in text.splitlines():
         line = line.strip()
@@ -99,6 +101,7 @@ def parse_gobuster(text: str) -> dict:
 
 
 def parse_headers(text: str) -> dict:
+    """Parsea respuestas HTTP (``curl -I``) y calcula cabeceras de seguridad ausentes."""
     responses: list[dict] = []
     current: dict | None = None
     for raw_line in text.splitlines():
@@ -121,6 +124,7 @@ def parse_headers(text: str) -> dict:
 
 
 def parse_nmap_xml(xml_path: Path) -> dict:
+    """Parsea un XML de Nmap (``-oX``) a hosts, puertos, servicios y extraports."""
     tree = ET.parse(xml_path)
     root = tree.getroot()
     hosts: list[dict] = []
@@ -133,6 +137,8 @@ def parse_nmap_xml(xml_path: Path) -> dict:
         if not addr:
             continue
         hostnames = [h.attrib.get("name") for h in host.findall("./hostnames/hostname") if h.attrib.get("name")]
+        os_match = host.find("./os/osmatch")
+        os_name = os_match.attrib.get("name", "") if os_match is not None else ""
         extraports = [
             {
                 "state": ep.attrib.get("state"),
@@ -164,6 +170,7 @@ def parse_nmap_xml(xml_path: Path) -> dict:
             {
                 "address": addr,
                 "hostnames": hostnames,
+                "os": os_name,
                 "status": status.attrib.get("state") if status is not None else None,
                 "extraports": extraports,
                 "ports": ports,

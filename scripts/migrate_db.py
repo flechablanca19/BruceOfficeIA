@@ -46,6 +46,7 @@ COLUMN_MIGRATIONS: dict[str, list[tuple[str, str]]] = {
 
 
 def table_exists(conn: sqlite3.Connection, table: str) -> bool:
+    """Indica si existe una tabla en la base."""
     row = conn.execute(
         "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)
     ).fetchone()
@@ -53,10 +54,12 @@ def table_exists(conn: sqlite3.Connection, table: str) -> bool:
 
 
 def existing_columns(conn: sqlite3.Connection, table: str) -> set[str]:
+    """Devuelve el conjunto de columnas actuales de ``table``."""
     return {row[1] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
 
 
 def migrate(db_path: Path, dry_run: bool = False) -> list[str]:
+    """Aplica el esquema y migraciones aditivas; devuelve las acciones realizadas."""
     schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
     actions: list[str] = []
 

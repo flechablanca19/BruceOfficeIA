@@ -48,12 +48,14 @@ DEFAULT_SOURCES = ["rdap", "ripestat", "shodan-internetdb", "reverse-dns"]
 
 
 def _fetch_json(url: str, timeout: int) -> tuple[object, int]:
+    """Realiza un GET y devuelve ``(json, http_status)``."""
     resp = requests.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
     resp.raise_for_status()
     return resp.json(), resp.status_code
 
 
 def collect_rdap(identifier: str, timeout: int) -> dict:
+    """Consulta RDAP (rdap.org) y extrae la procedencia del rango/IP."""
     url = f"https://rdap.org/ip/{quote(identifier)}"
     data, status = _fetch_json(url, timeout)
     claims = []
@@ -73,6 +75,7 @@ def collect_rdap(identifier: str, timeout: int) -> dict:
 
 
 def collect_ripestat(identifier: str, timeout: int) -> dict:
+    """Consulta RIPEstat (prefix-overview) y resume prefijos/ASN anunciados."""
     url = f"https://stat.ripe.net/data/prefix-overview/data.json?resource={quote(identifier)}"
     data, status = _fetch_json(url, timeout)
     claims = []
@@ -98,6 +101,7 @@ def collect_ripestat(identifier: str, timeout: int) -> dict:
 
 
 def collect_shodan_internetdb(identifier: str, timeout: int) -> dict:
+    """Consulta Shodan InternetDB (sin API key) y resume puertos/CPE/CVE/hostnames."""
     url = f"https://internetdb.shodan.io/{quote(identifier)}"
     data, status = _fetch_json(url, timeout)
     claims = []
@@ -146,6 +150,7 @@ def collect_shodan_internetdb(identifier: str, timeout: int) -> dict:
 
 
 def collect_reverse_dns(identifier: str, _timeout: int) -> dict:
+    """Resuelve el PTR (DNS inverso) del identificador."""
     claims = []
     try:
         hostname, aliases, _addrs = socket.gethostbyaddr(identifier)
@@ -173,6 +178,7 @@ def collect_reverse_dns(identifier: str, _timeout: int) -> dict:
 
 
 def collect_crt_sh(identifier: str, timeout: int) -> dict:
+    """Consulta crt.sh y resume los nombres presentes en certificados públicos."""
     url = f"https://crt.sh/?q=%25.{quote(identifier)}&output=json"
     data, status = _fetch_json(url, timeout)
     claims = []
@@ -294,8 +300,7 @@ def main() -> None:
                 continue
 
             raw_ts = ts.strftime("%Y%m%dT%H%M%SZ")
-            suffix = "json" if name != "reverse-dns" else "json"
-            raw_path = out_dir / f"{name}_{identifier.replace('/', '_').replace(':', '_')}_{raw_ts}.{suffix}"
+            raw_path = out_dir / f"{name}_{identifier.replace('/', '_').replace(':', '_')}_{raw_ts}.json"
             raw_text = json.dumps(outcome["payload"], ensure_ascii=False, indent=2, sort_keys=True)
             write_private(raw_path, raw_text)
             raw_sha = sha256_file(raw_path)

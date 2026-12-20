@@ -1,0 +1,71 @@
+# Changelog — BruceOfficeV1.0
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
+versionado [SemVer](https://semver.org/lang/es/).
+
+## [1.0.0] — 2026-12-20
+
+### Añadido
+- Documentación integral: `docs/ARCHITECTURE.md`, `docs/DATABASE.md`,
+  `docs/SCRIPTS.md`, `docs/AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`,
+  `CHANGELOG.md` y `LICENSE` (MIT).
+- Guía `docs/kali-ssh-setup.md` y notas movidas a `docs/` (`backup-verify.md`,
+  `systemd-pixel-office.md`).
+- Configuración de estándares: `pyproject.toml` (Ruff, Black, Mypy, Pytest),
+  `.editorconfig`.
+- `.env.example` documenta las variables del puente (`OPENCODE_AGENT`,
+  `OPENCODE_MODEL_PROVIDER`, `OPENCODE_MODEL_ID`, `OPENCODE_DIRECTORY`).
+- Docstrings y type hints en los módulos de `scripts/`.
+- Ordenación por especificidad en `bruce_lib.find_scope_matches` (coincidencia
+  exacta antes que CIDR/subdominio).
+- `parse_tools.parse_nmap_xml` extrae también el nombre de sistema operativo.
+
+### Cambiado
+- `scripts/import_nmap.py` reescrito para reutilizar `parse_tools.parse_nmap_xml`
+  y `bruce_lib` (se elimina parser XML y conexión SQLite duplicados).
+- `scripts/authorize.py` importa `timedelta` al inicio y valida `--valid-hours`
+  (1–72) antes de calcular la vigencia.
+- `scripts/check_scope.py` simplifica el manejo de excepciones de conexión.
+- `scripts/osint_collect.py` simplifica la construcción de extensiones de salida.
+- `bridge/openwebui-opencode-bridge.mjs` deriva `OPENCODE_DIRECTORY` de la
+  ubicación del script en lugar de una ruta fija; el modelo por defecto se
+  unifica como `openrouter/z-ai/glm-5.3:free` en documentación.
+- `scripts/secret_scan.sh` amplía exclusiones a directorios de datos y copias de
+  terceros (`evidence`, `reports`, `osint_pasivo`, `agency-agents`,
+  `opencode-pixel-office`, `dist`).
+- `scripts/set_openrouter_key.sh` se instala con permisos `0700` y `setup.sh` los
+  refuerza.
+- `scripts/prune_reports.py` incorpora type hints en funciones auxiliares.
+- `README.md` ampliado con índice de documentación y arquitectura.
+
+### Eliminado
+- `osint_pasivo/` (evidencia OSINT de IPs reales) y artefactos basura
+  (`opencode-pixel-office.tar.gz` corrupto, `__pycache__`, `.bak`).
+- Scripts obsoletos `scripts/Nota_systemd.txt`, `scripts/instalaciones.sh` y
+  `scripts/ComandosparaCrearlaLlaveSSHhaciaKaliLinux.sh` (sustituido por la guía
+  de documentación).
+- Desversionado `agency-agents/` y `opencode-pixel-office/` (copias locales
+  conservadas e ignoradas).
+- Archivo histórico: scripts one-off movidos a `scripts/archive/`
+  (`register_eng002.py`, `register_eng002_raw.py`, `record_mcp_run.py`).
+- `Estructura SQLite.md` (sustituido por `docs/DATABASE.md`).
+
+### Corregido
+- `.gitignore`: patrón `evidences/` corregido a `evidence/`; añadidos `osint_pasivo/`,
+  `agency-agents/`, `opencode-pixel-office/`, `*.pyc`, `*.pyo`, `.venv/`,
+  `.ruff_cache/`, `.mypy_cache/`, `.pytest_cache/`, `*.egg-info/`, `*.tar.gz`.
+- Referencia a `db/migrate_db.py` corregida a `scripts/migrate_db.py` en
+  `docs/OPERACIONES.md`.
+- Inconsistencia del modelo por defecto entre `bridge/README.md` y el código.
+
+### Seguridad
+- Escaneo de secretos y suites de pruebas verificados tras el refactor
+  (`unittest`: 17 tests; `secret_scan.sh`: sin coincidencias).
+- Tras la limpieza no quedan en el repositorio evidencias de evaluaciones
+  anteriores ni datos de clientes.
+
+## [0.9.0] — 2026-12-19 (referencia)
+
+- Limpieza post-evaluación: base depurada de ENG-2026-004/003, `reports/` vacío y
+  `evidence/` eliminado.
+- Política de retención (respaldos e informes) con dry-run por defecto.

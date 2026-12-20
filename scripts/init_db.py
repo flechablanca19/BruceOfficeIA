@@ -4,6 +4,8 @@ Inicializa db/redteam.db usando db/schema.sql e inserta datos de prueba.
 Uso: python3 scripts/init_db.py --seed
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
 import os
@@ -12,6 +14,7 @@ from pathlib import Path
 
 
 def init_database(db_path: Path, schema_path: Path, seed: bool = False) -> None:
+    """Crea la BD aplicando ``schema.sql`` y, opcionalmente, datos de ejemplo."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
     if not schema_path.exists():
         raise FileNotFoundError(f"No se encontró el esquema SQL en: {schema_path}")
@@ -28,6 +31,7 @@ def init_database(db_path: Path, schema_path: Path, seed: bool = False) -> None:
 
 
 def insert_seed_data(conn: sqlite3.Connection) -> None:
+    """Inserta un engagement de ejemplo con activos, hallazgos y evidencia."""
     cur = conn.cursor()
 
     # 1. Proyecto de ejemplo

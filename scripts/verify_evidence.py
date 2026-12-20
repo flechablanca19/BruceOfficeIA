@@ -23,11 +23,13 @@ from bruce_lib import DEFAULT_DB, REPO_ROOT, connect_db, emit_json, sha256_file 
 
 
 def _resolve(path_value: str) -> Path:
+    """Resuelve rutas relativas (al repo) o absolutas."""
     p = Path(path_value)
     return p if p.is_absolute() else REPO_ROOT / p
 
 
 def verify(db_path: str, mark_verified: bool = False, engagement_code: str | None = None) -> dict:
+    """Verifica hashes de evidencias, manifiestos y reportes; devuelve el informe."""
     readonly = not mark_verified
     conn = connect_db(db_path, readonly=readonly)
     errors: list[str] = []

@@ -1,7 +1,0 @@
-# Fuente: Wayback Machine
-# URL: https://archive.org/wayback/available?url=200.70.46.202
-# Fecha consulta: 2026-12-19T16:04:12Z
-# Comando: GET https://archive.org/wayback/available?url=200.70.46.202
-# ---
-HTTP 200
-{"url": "200.70.46.202", "archived_snapshots": {}, "error": {"code": "timeout", "message": "client timeout at 5.0 seconds"}}

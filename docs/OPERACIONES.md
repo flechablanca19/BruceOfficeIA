@@ -13,7 +13,7 @@ ejecuta actividad de red sin autorización registrada.
 | `templates/pentest_report_template.md` | Plantilla Jinja2 del informe de pentesting |
 | `templates/osint_report_template.md` | Plantilla Jinja2 del informe OSINT |
 | `templates/security_review_template.md` | Plantilla de revisión de seguridad |
-| `db/schema.sql` / `db/migrate_db.py` | Esquema v2 y migración aditiva idempotente |
+| `db/schema.sql` / `scripts/migrate_db.py` | Esquema v2 y migración aditiva idempotente |
 | `scripts/` | Gates, evidencia, parsers, informes y utilidades |
 | `evidence/<ENG>/runs/` | Ejecuciones con manifiesto SHA-256 (`run_evidence.py`) |
 | `evidence/<ENG>/osint/` | Respuestas crudas OSINT pasivas |

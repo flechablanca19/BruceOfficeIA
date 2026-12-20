@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import secrets
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -43,7 +44,8 @@ def _parse_csv(value: str | None) -> list[str]:
     return [v.strip() for v in value.split(",") if v.strip()]
 
 
-def create_authorization(args) -> dict:
+def create_authorization(args: argparse.Namespace) -> dict:
+    """Crea y persiste una autorización con manifiesto canónico y SHA-256."""
     classes = [c.upper() for c in _parse_csv(args.classes)]
     if not classes or any(c not in VALID_CLASSES for c in classes):
         raise SystemExit(f"[ERROR] --classes inválidas. Use subconjunto de {sorted(VALID_CLASSES)}")
@@ -61,15 +63,10 @@ def create_authorization(args) -> dict:
         # Se toma el activo más específico: IP exacta antes que red, host antes que dominio.
         asset = matches[0]
 
-        now = utc_now()
-        try:
-            from datetime import timedelta
-
-            until = now + timedelta(hours=args.valid_hours)
-        except OverflowError as exc:  # pragma: no cover
-            raise SystemExit(f"[ERROR] vigencia inválida: {exc}")
         if args.valid_hours <= 0 or args.valid_hours > 72:
             raise SystemExit("[ERROR] --valid-hours debe estar entre 1 y 72")
+        now = utc_now()
+        until = now + timedelta(hours=args.valid_hours)
 
         auth_code = f"AUTH-{now.strftime('%Y%m%d')}-{secrets.token_hex(3)}"
         manifest = {
@@ -152,7 +149,8 @@ def create_authorization(args) -> dict:
     }
 
 
-def list_authorizations(args) -> None:
+def list_authorizations(args: argparse.Namespace) -> None:
+    """Lista autorizaciones (opcionalmente filtradas por engagement) en JSON."""
     conn = connect_db(args.db, readonly=True)
     try:
         params: list = []
@@ -177,7 +175,8 @@ def list_authorizations(args) -> None:
         conn.close()
 
 
-def revoke_authorization(args) -> None:
+def revoke_authorization(args: argparse.Namespace) -> None:
+    """Marca una autorización como ``revoked`` y registra la acción."""
     conn = connect_db(args.db, readonly=False)
     try:
         row = conn.execute(

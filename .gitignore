@@ -1,16 +1,46 @@
+# ---------------------------------------------------------------------------
+# Secretos y configuración local
+# ---------------------------------------------------------------------------
 .env
-*.db
-*.db-journal
 *.pem
 *.key
 id_ed25519*
-evidences/
-reports/
-backups/
 config/openwebui-sessions.json
+config/kali-mcp.json
+
+# ---------------------------------------------------------------------------
+# Bases de datos y respaldos
+# ---------------------------------------------------------------------------
+*.db
+*.db-journal
 *.bak
 *.bak.*
+backups/
+
+# ---------------------------------------------------------------------------
+# Evidencia y entregables generados (datos de evaluación, no código)
+# ---------------------------------------------------------------------------
+evidence/
+reports/
+osint_pasivo/
+
+# ---------------------------------------------------------------------------
+# Dependencias de terceros incluidas localmente (no versionadas)
+# ---------------------------------------------------------------------------
+agency-agents/
+opencode-pixel-office/
+
+# ---------------------------------------------------------------------------
+# Herramientas de desarrollo
+# ---------------------------------------------------------------------------
 __pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
 node_modules/
+*.egg-info/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
 *.tar.gz
-config/kali-mcp.json

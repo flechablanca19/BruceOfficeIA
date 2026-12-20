@@ -1,7 +1,0 @@
-# Fuente: Wayback Machine CDX
-# URL: http://web.archive.org/cdx/search/cdx?url=200.70.46.202&output=json&limit=50
-# Fecha consulta: 2026-12-19T16:41:19Z
-# Comando: GET http://web.archive.org/cdx/search/cdx?url=200.70.46.202&output=json&limit=50
-# ---
-HTTP 200
-[]

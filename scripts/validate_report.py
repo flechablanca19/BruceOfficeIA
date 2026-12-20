@@ -57,6 +57,7 @@ def validate(
     engagement_code: str | None = None,
     strict: bool = False,
 ) -> dict:
+    """Valida un informe Markdown y devuelve ``{ok, errors, warnings, ...}``."""
     errors: list[str] = []
     warnings: list[str] = []
     text = file_path.read_text(encoding="utf-8", errors="replace")

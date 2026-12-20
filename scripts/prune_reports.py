@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -54,6 +55,7 @@ def parse_version(value: str) -> tuple[int, ...]:
 
 
 def report_family(row: dict) -> str:
+    """Clasifica un informe en ``osint`` o ``pentest``."""
     name = Path(row["report_path"] or "").name.lower()
     generator = (row.get("generator") or "").lower()
     if "generate_osint_report" in generator or name.startswith("osint_"):
@@ -62,6 +64,7 @@ def report_family(row: dict) -> str:
 
 
 def group_key(row: dict) -> tuple[int, int | None, str]:
+    """Clave lógica de agrupación: (engagement, activo, familia)."""
     return (row["engagement_id"], row["asset_id"], report_family(row))
 
 
@@ -80,6 +83,7 @@ def select_kept_ids(rows: list[dict]) -> set[int]:
 
 
 def _resolve_report(rel_path: str) -> Path:
+    """Resuelve una ruta de informe y garantiza que quede dentro de ``reports/``."""
     p = (REPO_ROOT / rel_path).resolve()
     try:
         p.relative_to(REPORTS_DIR)
@@ -91,10 +95,12 @@ def _resolve_report(rel_path: str) -> Path:
 
 
 def _sidecar(path: Path) -> Path:
+    """Ruta del archivo sidecar ``.sha256`` de un informe."""
     return path.with_name(path.name + ".sha256")
 
 
 def plan(rows: list[dict]) -> dict:
+    """Calcula filas vigentes/obsoletas y archivos a eliminar (sin modificar nada)."""
     kept_ids = select_kept_ids(rows)
     kept_rows = [r for r in rows if int(r["id"]) in kept_ids]
     removed_rows = [r for r in rows if int(r["id"]) not in kept_ids]
@@ -133,7 +139,9 @@ def plan(rows: list[dict]) -> dict:
     }
 
 
-def plan_evidence_repair(conn, kept_rows: list[dict], kept_files: set[Path]) -> dict:
+def plan_evidence_repair(
+    conn: sqlite3.Connection, kept_rows: list[dict], kept_files: set[Path]
+) -> dict:
     """Detecta evidencias documentales que apuntan a informes eliminados/ausentes
     y las reasigna al informe vigente (v1.1) del mismo activo.
     """
@@ -211,6 +219,7 @@ def plan_evidence_repair(conn, kept_rows: list[dict], kept_files: set[Path]) -> 
 
 
 def _remove_empty_dirs() -> list[Path]:
+    """Elimina directorios vacíos bajo ``reports/`` y devuelve los eliminados."""
     removed_dirs: list[Path] = []
     if not REPORTS_DIR.is_dir():
         return removed_dirs

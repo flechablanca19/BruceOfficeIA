@@ -21,7 +21,9 @@ PATTERNS=(
 mapfile -d '' FILES < <(
   find . \
     \( -type d \( -name '.git' -o -name 'node_modules' -o -name '__pycache__' \
-                 -o -name 'backups' -o -name '.venv' \) \) -prune -o \
+                 -o -name 'backups' -o -name '.venv' -o -name 'evidence' -o -name 'evidences' \
+                 -o -name 'reports' -o -name 'osint_pasivo' -o -name 'agency-agents' \
+                 -o -name 'opencode-pixel-office' -o -name 'dist' \) \) -prune -o \
     -type f \
     \( -name '*.md' -o -name '*.py' -o -name '*.sh' -o -name '*.mjs' -o -name '*.js' \
        -o -name '*.json' -o -name '*.sql' -o -name '*.txt' -o -name '*.example' \
