@@ -4,12 +4,8 @@
 *.pem
 *.key
 id_ed25519*
-evidence/*/scans/*
-evidence/*/logs/*
-evidence/*/runs/*
-evidence/*/osint/*
-reports/*.pdf
-reports/*.sha256
+evidences/
+reports/
 backups/
 config/openwebui-sessions.json
 *.bak
