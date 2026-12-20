@@ -4,6 +4,8 @@ Flujo operativo del equipo Red Team sobre `db/redteam.db` y `evidence/`.
 Todas las herramientas son locales y 0600 para archivos sensibles; ninguna
 ejecuta actividad de red sin autorización registrada.
 
+> Guía práctica paso a paso con una BD temporal: [`TUTORIAL.md`](TUTORIAL.md).
+
 ## 1. Estructura
 
 | Ruta | Uso |

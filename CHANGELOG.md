@@ -3,9 +3,14 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado [SemVer](https://semver.org/lang/es/).
 
-## [Unreleased]
+## [1.0.0] — 2026-12-20
 
 ### Añadido
+- Tutorial reproducible de principio a fin (`docs/TUTORIAL.md`): engagement y
+  activo temporales, alcance, autorización, evidencia, hallazgo, informe
+  validado y cierre.
+- Plantillas de contribución en `.github/`: `ISSUE_TEMPLATE/` (bug y mejora) y
+  `pull_request_template.md`.
 - Pruebas de flujo autorización → evidencia → verificación
   (`tests/test_workflow.py`), de BD e importación Nmap (`tests/test_db_tools.py`),
   de OSINT con HTTP mockeado (`tests/test_osint.py`) y de los CLIs de alcance,
@@ -20,18 +25,6 @@ versionado [SemVer](https://semver.org/lang/es/).
 - Dependencias de desarrollo `coverage==7.18.0` y `pip-audit==2.10.1`.
 - Documentación de variables del bridge (`OPENCODE_CLI`,
   `OPENCODE_SERVICE_JSON`, `SESSIONS_FILE`, `ANSWER_RETRIES`).
-
-### Cambiado
-- `bridge/openwebui-opencode-bridge.mjs`: el fallback de `HOME` usa
-  `os.homedir()`; `createServer()`/`start()` y guard de ejecución directa
-  permiten importarlo en pruebas sin arrancar el servidor.
-- CI instala `requirements.txt` antes de ejecutar la suite de calidad.
-- `README.md`, `CONTRIBUTING.md`, `docs/SCRIPTS.md` y `bridge/README.md`
-  actualizados (cobertura, pruebas del bridge, pre-commit y rutas genéricas).
-
-## [1.0.0] — 2026-12-20
-
-### Añadido
 - Script `scripts/quality.sh` (validaciones base + `ruff`/`black --check`/`mypy`,
   con `--require-lint`, `--no-lint`, `--lint-only` y soporte `QUALITY_BIN`).
 - `requirements-dev.txt` con versiones fijadas de las herramientas de calidad.
@@ -53,6 +46,15 @@ versionado [SemVer](https://semver.org/lang/es/).
 - `parse_tools.parse_nmap_xml` extrae también el nombre de sistema operativo.
 
 ### Cambiado
+- `bridge/openwebui-opencode-bridge.mjs`: el fallback de `HOME` usa
+  `os.homedir()`; `createServer()`/`start()` y guard de ejecución directa
+  permiten importarlo en pruebas sin arrancar el servidor.
+- CI instala `requirements.txt` antes de ejecutar la suite de calidad.
+- `README.md`, `CONTRIBUTING.md`, `docs/SCRIPTS.md`, `docs/OPERACIONES.md` y
+  `bridge/README.md` actualizados (cobertura, pruebas del bridge, pre-commit,
+  tutorial y rutas genéricas).
+- Referencias a directorios no versionados eliminadas de
+  `agents/prompt-engineer.md` y `agents/sys-engineer.md`.
 - `scripts/import_nmap.py` reescrito para reutilizar `parse_tools.parse_nmap_xml`
   y `bruce_lib` (se elimina parser XML y conexión SQLite duplicados).
 - `scripts/authorize.py` importa `timedelta` al inicio y valida `--valid-hours`
@@ -95,7 +97,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ### Seguridad
 - Escaneo de secretos y suites de pruebas verificados tras el refactor
-  (`unittest`: 17 tests; `secret_scan.sh`: sin coincidencias).
+  (`unittest`: 62 tests Python con 78 % de cobertura; `node --test`: 8 tests del
+  bridge; `secret_scan.sh`: sin coincidencias).
 - Tras la limpieza no quedan en el repositorio evidencias de evaluaciones
   anteriores ni datos de clientes.
 

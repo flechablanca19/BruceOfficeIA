@@ -49,7 +49,8 @@ Detalle técnico en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 | 3. Análisis y registro | `scripts/parse_tools.py`, `cvss_util.py`, `import_nmap.py` |
 | 4. Informes y cierre | `scripts/generate_report.py`, `generate_osint_report.py`, `validate_report.py`, `close_engagement.py` |
 
-Procedimiento completo en [`docs/OPERACIONES.md`](docs/OPERACIONES.md).
+Procedimiento completo en [`docs/OPERACIONES.md`](docs/OPERACIONES.md). Tutorial
+reproducible paso a paso en [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 
 ## Estructura
 
@@ -69,6 +70,7 @@ Procedimiento completo en [`docs/OPERACIONES.md`](docs/OPERACIONES.md).
 | Documento | Contenido |
 | :--- | :--- |
 | [`docs/OPERACIONES.md`](docs/OPERACIONES.md) | Procedimiento por fases, reglas críticas, rotación de claves |
+| [`docs/TUTORIAL.md`](docs/TUTORIAL.md) | Tutorial reproducible: engagement de ejemplo de principio a fin |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Principios de diseño, componentes, flujo de datos |
 | [`docs/DATABASE.md`](docs/DATABASE.md) | Esquema SQLite v2: 12 tablas, relaciones, consultas |
 | [`docs/SCRIPTS.md`](docs/SCRIPTS.md) | Catálogo de scripts y códigos de salida |

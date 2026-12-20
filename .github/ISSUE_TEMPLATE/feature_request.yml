@@ -1,0 +1,42 @@
+name: Mejora
+description: Propón una mejora funcional, de documentación o de calidad.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe la mejora sin incluir credenciales ni datos de evaluaciones reales.
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema o necesidad
+      description: Qué carencia o fricción motiva la propuesta.
+    validations:
+      required: true
+
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: Comportamiento esperado, scripts/docs afectados y alternativas.
+    validations:
+      required: true
+
+  - type: textarea
+    id: impacto
+    attributes:
+      label: Impacto y riesgos
+      description: ¿Afecta a alcance, autorizaciones HITL, integridad de evidencia o al esquema SQLite?
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: comprobaciones
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: La propuesta mantiene las garantías HITL, de alcance y de integridad de evidencia.
+          required: true
+        - label: No incluyo secretos ni datos sensibles en la descripción.
+          required: true

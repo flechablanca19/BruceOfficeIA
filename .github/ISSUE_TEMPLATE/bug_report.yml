@@ -1,0 +1,57 @@
+name: Bug
+description: Reporta un fallo reproducible en scripts, bridge, documentación o CI.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar. **No incluyas credenciales, tokens, `.env`, direcciones
+        de clientes reales ni datos de evaluación.** Para vulnerabilidades de seguridad,
+        sigue [SECURITY.md](../SECURITY.md) en lugar de abrir un issue público.
+
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Descripción del fallo
+      description: Qué ocurre y qué esperabas que ocurriera.
+    validations:
+      required: true
+
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducir
+      description: Comandos concretos, con datos sintéticos o de laboratorio.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: entorno
+    attributes:
+      label: Entorno
+      description: SO, versión de Python/Node y rama o commit.
+      placeholder: "Linux, Python 3.13, Node 20, commit abc1234"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Salida o traza relevante
+      description: Pega solo fragmentos redactados (sin secretos ni rutas personales).
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: comprobaciones
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He revisado que el reporte no contiene secretos ni datos sensibles.
+          required: true
+        - label: He ejecutado `./scripts/quality.sh --require-lint` si el cambio está en mi entorno.
+          required: false
