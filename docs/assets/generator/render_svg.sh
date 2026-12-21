@@ -3,7 +3,8 @@
 # Uso: bash docs/assets/generator/render_svg.sh
 set -euo pipefail
 
-ASSETS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+GEN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ASSETS="$(cd "$GEN_DIR/.." && pwd)"
 CHROME_BIN="${CHROME_BIN:-}"
 if [ -z "$CHROME_BIN" ]; then
   for candidate in google-chrome google-chrome-stable chromium chromium-browser; do
@@ -41,7 +42,7 @@ done
 
 # Optimización opcional de PNG (cuantización a 256 colores) si Pillow está disponible.
 if python3 -c "import PIL" >/dev/null 2>&1; then
-  python3 "$(dirname "${BASH_SOURCE[0]}")/optimize_png.py"
+  python3 "$GEN_DIR/optimize_png.py"
 else
   echo "[aviso] Pillow no está instalado; los PNG conservan color de 24 bits." >&2
 fi
