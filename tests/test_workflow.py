@@ -73,6 +73,8 @@ def _invoke_evidence(
     target: str = TARGET,
     tool: str = TOOL,
     command: list[str] | None = None,
+    timeout: str = "5",
+    propagate: bool = False,
 ) -> tuple[int, str, str]:
     argv = [
         "run_evidence.py",
@@ -89,8 +91,10 @@ def _invoke_evidence(
         "--out-root",
         str(out_root),
         "--timeout",
-        "5",
+        timeout,
     ]
+    if propagate:
+        argv.append("--propagate-exit")
     argv.extend(command if command is not None else ["--", "echo", "prueba"])
     out, err = io.StringIO(), io.StringIO()
     exit_code = 0
@@ -325,6 +329,61 @@ class TestAuthorizationAndEvidenceFlow(unittest.TestCase):
         code, _, err = _invoke_evidence(self.db, auth_code, self.out_root)
         self.assertEqual(code, 4)
         self.assertIn("no permitida", err)
+
+    def test_unknown_authorization_is_denied(self):
+        code, _, err = _invoke_evidence(self.db, "AUTH-NOPE", self.out_root)
+        self.assertEqual(code, 4)
+        self.assertIn("No existe la autorización", err)
+
+    def test_authorization_from_other_engagement_is_denied(self):
+        auth_code = _authorize(self.db)["auth_code"]
+        with sqlite3.connect(self.db) as conn:
+            conn.execute(
+                "UPDATE authorizations SET engagement_id = 999 WHERE auth_code = ?", (auth_code,)
+            )
+        code, _, err = _invoke_evidence(self.db, auth_code, self.out_root)
+        self.assertEqual(code, 4)
+        self.assertIn("no pertenece al engagement", err)
+
+    def test_authorization_target_outside_current_asset_is_denied(self):
+        auth_code = _authorize(self.db)["auth_code"]
+        with sqlite3.connect(self.db) as conn:
+            conn.execute(
+                "UPDATE assets SET identifier = '10.9.9.9' WHERE id = ?", (self.asset_id,)
+            )
+        code, _, err = _invoke_evidence(self.db, auth_code, self.out_root)
+        self.assertEqual(code, 4)
+        self.assertIn("fuera del activo autorizado", err)
+
+    def test_missing_command_is_rejected(self):
+        auth_code = _authorize(self.db)["auth_code"]
+        code, _, _ = _invoke_evidence(self.db, auth_code, self.out_root, command=[])
+        self.assertEqual(code, 1)
+
+    def test_command_timeout_is_recorded_with_exit_124(self):
+        auth_code = _authorize(self.db)["auth_code"]
+        code, stdout, _ = _invoke_evidence(
+            self.db,
+            auth_code,
+            self.out_root,
+            command=["--", "sleep", "2"],
+            timeout="1",
+        )
+        self.assertEqual(code, 0)
+        result = json.loads(stdout)
+        self.assertEqual(result["exit_code"], 124)
+        self.assertIn("[TIMEOUT]", Path(result["stderr_path"]).read_text(encoding="utf-8"))
+
+    def test_propagate_exit_returns_tool_exit_code(self):
+        auth_code = _authorize(self.db)["auth_code"]
+        code, _, _ = _invoke_evidence(
+            self.db,
+            auth_code,
+            self.out_root,
+            command=["--", "sh", "-c", "exit 3"],
+            propagate=True,
+        )
+        self.assertEqual(code, 3)
 
     def test_missing_executable_is_denied(self):
         auth_code = _authorize(self.db, tools="missingtool")["auth_code"]

@@ -24,6 +24,8 @@ class TestReportRetention(unittest.TestCase):
         self.assertEqual(parse_version("1.0"), (1, 0))
         self.assertEqual(parse_version("1.10"), (1, 10))
         self.assertGreater(parse_version("1.10"), parse_version("1.2"))
+        self.assertEqual(parse_version("1.2a"), (1, 2))
+        self.assertEqual(parse_version("1.abc"), (1, 0))
         self.assertEqual(parse_version(""), (0,))
 
     def test_family(self):
@@ -160,6 +162,71 @@ class TestEvidenceRepair(unittest.TestCase):
             finally:
                 pr.REPO_ROOT = original_root
                 conn.close()
+
+    def test_repair_skips_finding_that_already_has_kept_evidence(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            reports = root / "reports"
+            reports.mkdir()
+            report = reports / "vigente.md"
+            report.write_text("informe v1.1", encoding="utf-8")
+            conn = sqlite3.connect(":memory:")
+            conn.row_factory = sqlite3.Row
+            conn.executescript("""
+                CREATE TABLE assets(id INTEGER PRIMARY KEY, identifier TEXT);
+                CREATE TABLE findings(id INTEGER PRIMARY KEY, engagement_id INTEGER, asset_id INTEGER);
+                CREATE TABLE evidences(
+                    id INTEGER PRIMARY KEY, finding_id INTEGER, file_path TEXT,
+                    tool TEXT, target TEXT, collected_at TEXT, verified INTEGER, caption TEXT
+                );
+                INSERT INTO assets VALUES (3, '209.13.97.59');
+                INSERT INTO findings VALUES (18, 2, 3);
+                INSERT INTO evidences VALUES
+                    (18, 18, 'reports/vigente.md', 'nmap', '209.13.97.59', '2026-12-16', 1, 'vigente'),
+                    (19, 18, 'reports/viejo.md', 'nmap', '209.13.97.59', '2026-12-16', 1, 'vieja');
+                """)
+            kept_rows = [
+                {
+                    "id": 17,
+                    "engagement_id": 2,
+                    "asset_id": 3,
+                    "report_path": "reports/vigente.md",
+                    "report_format": "md",
+                    "version": "1.1",
+                    "generated_at": "2026-12-19T09:57:00Z",
+                    "generator": "scripts/generate_report.py",
+                }
+            ]
+            kept_files = {
+                report.resolve(),
+                (reports / "vigente.md.sha256").resolve(),
+            }
+            original_root = pr.REPO_ROOT
+            pr.REPO_ROOT = root
+            try:
+                result = pr.plan_evidence_repair(conn, kept_rows, kept_files)
+                self.assertEqual(len(result["stale"]), 1)
+                self.assertEqual(result["inserts"], [])
+            finally:
+                pr.REPO_ROOT = original_root
+                conn.close()
+
+    def test_remove_empty_dirs_missing_root_and_non_empty(self):
+        original = pr.REPORTS_DIR
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                pr.REPORTS_DIR = Path(td) / "no-existe"
+                self.assertEqual(pr._remove_empty_dirs(), [])
+
+                root = Path(td) / "reports"
+                nested = root / "sub"
+                nested.mkdir(parents=True)
+                (nested / "file.txt").write_text("x", encoding="utf-8")
+                pr.REPORTS_DIR = root
+                self.assertEqual(pr._remove_empty_dirs(), [])
+                self.assertTrue(nested.is_dir())
+        finally:
+            pr.REPORTS_DIR = original
 
 
 class TestPruneReportsPipeline(unittest.TestCase):
@@ -298,6 +365,22 @@ class TestPruneReportsPipeline(unittest.TestCase):
 
         self.assertTrue(outside.exists())
         self.assertTrue(link.is_symlink())
+
+    def test_apply_failure_rolls_back(self):
+        self._seed()
+        with sqlite3.connect(self.db) as conn:
+            conn.execute(
+                "CREATE TRIGGER fail_log BEFORE INSERT ON agent_logs "
+                "BEGIN SELECT RAISE(ABORT, 'fallo simulado'); END"
+            )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self._run_main("--apply")
+        with sqlite3.connect(self.db) as conn:
+            self.assertEqual(
+                conn.execute("SELECT COUNT(*) FROM report_versions").fetchone()[0], 3
+            )
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM evidences").fetchone()[0], 1)
+        self.assertTrue((self.reports / "reporte_ENG_10_v1.0.md").exists())
 
     def test_evidence_repair_requires_a_kept_pentest_report(self):
         self._seed()

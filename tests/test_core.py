@@ -11,13 +11,18 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import bruce_lib  # noqa: E402
 import parse_tools  # noqa: E402
+import validate_report as validate_cli  # noqa: E402
 from bruce_lib import (  # noqa: E402
     check_scope,
     check_scope_many,
     emit_json,
+    extract_host,
+    parse_iso_utc,
     sanitize_internal_paths,
     target_matches_asset,
+    write_private,
 )
 from cvss_util import cvss31_base_score, severity_from_score  # noqa: E402
 from parse_tools import parse_gobuster, parse_headers, parse_nikto, parse_nmap_xml  # noqa: E402
@@ -38,6 +43,13 @@ class TestCVSS(unittest.TestCase):
             cvss31_base_score("AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H")
         with self.assertRaises(ValueError):
             cvss31_base_score("CVSS:3.1/AV:N/AC:L")
+
+    def test_invalid_tokens_scope_and_zero_impact(self):
+        with self.assertRaises(ValueError):
+            cvss31_base_score("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/SIN_DOS_PUNTOS")
+        with self.assertRaises(ValueError):
+            cvss31_base_score("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:X/C:H/I:H/A:H")
+        self.assertEqual(cvss31_base_score("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N"), 0.0)
 
     def test_severity(self):
         self.assertEqual(severity_from_score(9.8), "Critical")
@@ -92,6 +104,25 @@ class TestScope(unittest.TestCase):
             self.assertEqual([r["allowed"] for r in batch["results"]], [True, False])
             self.assertEqual(batch["engagement_code"], "ENG-T")
             conn.close()
+
+    def test_bruce_lib_edge_paths(self):
+        self.assertEqual(parse_iso_utc("2026-01-01T00:00:00").isoformat(), "2026-01-01T00:00:00+00:00")
+        self.assertEqual(extract_host(""), "")
+        self.assertEqual(extract_host("Example.COM:8443"), "example.com")
+        self.assertEqual(extract_host("https://Sub.Example.COM/x"), "sub.example.com")
+        # IP literal frente a identificador de activo no parseable como red.
+        self.assertFalse(target_matches_asset("10.0.0.1", "no-es-red", "ip"))
+        # Identificador sin host extraíble.
+        self.assertFalse(target_matches_asset("example.com", "https://", "webapp"))
+
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "priv" / "file.txt"
+            with mock.patch.object(bruce_lib.os, "chmod", side_effect=[OSError("no"), None]):
+                write_private(target, "hola")
+            self.assertEqual(target.read_text(encoding="utf-8"), "hola")
+            with mock.patch.object(bruce_lib.os, "chmod", side_effect=[OSError("no"), None]):
+                write_private(Path(td) / "priv" / "bin.dat", b"bin")
+            self.assertEqual((Path(td) / "priv" / "bin.dat").read_bytes(), b"bin")
 
     def test_emit_json_compact(self):
         out = io.StringIO()
@@ -275,6 +306,80 @@ texto
         res_bad = self._validate_text(bad)
         self.assertFalse(res_bad["ok"])
         self.assertTrue(any("incoherente" in e for e in res_bad["errors"]))
+
+    def test_total_mismatch_invalid_cvss_unreadable_db_and_bad_cve_source(self):
+        base = self.GOOD.replace(
+            "## 1. Resumen Ejecutivo\ntexto",
+            "## 1. Resumen Ejecutivo\ntexto\n\n"
+            "| **Crítica (9.0 - 10.0)** | 1 |\n\n"
+            "- **Total de Hallazgos:** 5",
+        ).replace(
+            "| FND-2026-003 | X |",
+            "| FND-2026-003 | X | a | **Critical** | 9.8 | open |",
+        )
+        res = self._validate_text(base)
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("Total de hallazgos incoherente" in e for e in res["errors"]))
+
+        bad_vector = self.GOOD.replace(
+            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L",
+            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:X",
+        )
+        res_vec = self._validate_text(bad_vector)
+        self.assertFalse(res_vec["ok"])
+        self.assertTrue(any("Vector CVSS inválido" in e for e in res_vec["errors"]))
+
+        res_db = self._validate_text(self.GOOD)
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "r.md"
+            p.write_text(self.GOOD + "\nCVE-2024-9999\n", encoding="utf-8")
+            unreadable = validate(p, db_path=str(Path(td) / "no-existe.db"))
+            self.assertTrue(any("No se pudo abrir la BD" in e for e in unreadable["errors"]))
+
+            db = Path(td) / "mini.db"
+            conn = sqlite3.connect(db)
+            conn.executescript(
+                """
+                CREATE TABLE engagements(id INTEGER PRIMARY KEY, code TEXT);
+                CREATE TABLE findings(id INTEGER PRIMARY KEY, engagement_id INTEGER, finding_code TEXT);
+                CREATE TABLE cve_references(
+                    id INTEGER PRIMARY KEY, finding_id INTEGER, cve_id TEXT, verified_source TEXT
+                );
+                INSERT INTO engagements VALUES (1, 'ENG-X');
+                INSERT INTO findings VALUES (1, 1, 'FND-2026-003');
+                INSERT INTO cve_references VALUES (1, 1, 'CVE-2024-9999', 'blog');
+                """
+            )
+            conn.commit()
+            conn.close()
+            bad_cve = validate(p, db_path=str(db), engagement_code="ENG-X")
+            self.assertTrue(any("fuente de verificación no válida" in e for e in bad_cve["errors"]))
+
+    def test_cli_text_output_valid_and_invalid(self):
+        with tempfile.TemporaryDirectory() as td:
+            good = Path(td) / "good.md"
+            good.write_text(self.GOOD, encoding="utf-8")
+            out = io.StringIO()
+            with (
+                mock.patch.object(sys, "argv", ["validate_report.py", "--file", str(good)]),
+                redirect_stdout(out),
+            ):
+                with self.assertRaises(SystemExit) as ctx:
+                    validate_cli.main()
+            self.assertEqual(ctx.exception.code, 0)
+            self.assertIn("[OK] Informe válido", out.getvalue())
+
+            bad = Path(td) / "bad.md"
+            bad.write_text(self.GOOD.replace("## 9. Historial de Versiones", "## Otro"), encoding="utf-8")
+            out = io.StringIO()
+            with (
+                mock.patch.object(sys, "argv", ["validate_report.py", "--file", str(bad)]),
+                redirect_stdout(out),
+            ):
+                with self.assertRaises(SystemExit) as ctx:
+                    validate_cli.main()
+            self.assertEqual(ctx.exception.code, 1)
+            self.assertIn("[FAIL]", out.getvalue())
 
     def test_missing_section_and_unresolved(self):
         bad = (

@@ -105,6 +105,13 @@ class TestOsintCollectors(unittest.TestCase):
         self.assertEqual(len(out["claims"]), 1)
         self.assertIn("2 certificado(s)", out["claims"][0]["value"])
 
+    def test_collect_ripestat_malformed_entries(self):
+        payload = {"data": {"prefixes": ["entrada-invalida"]}}
+        with mock.patch.object(oc, "_fetch_json", return_value=(payload, 200)):
+            out = oc.collect_ripestat(TARGET, 5)
+        self.assertEqual(out["claims"], [])
+        self.assertEqual(out["http_status"], 200)
+
     def test_collect_wayback_extracts_urls_and_sensitive_paths(self):
         payload = [
             ["original", "timestamp", "statuscode"],
@@ -348,6 +355,47 @@ class TestOsintMain(unittest.TestCase):
         with sqlite3.connect(self.db) as conn:
             count = conn.execute("SELECT COUNT(*) FROM osint_sources").fetchone()[0]
         self.assertEqual(count, 2)
+
+    def test_workers_must_be_positive(self):
+        with self.assertRaises(SystemExit) as ctx:
+            self._run_main(
+                ["--code", CODE, "--asset-id", "1", "--workers", "0", "--db", str(self.db)]
+            )
+        self.assertIn("--workers", str(ctx.exception))
+
+    def test_sequential_delay_uses_sleep_between_sources(self):
+        def fake_collector(identifier: str, _timeout: int) -> dict:
+            return {
+                "url": "https://example.test/x",
+                "query": identifier,
+                "payload": {"ok": True},
+                "http_status": 200,
+                "claims": [],
+            }
+
+        with (
+            mock.patch.dict(oc.COLLECTORS, {"rdap": fake_collector, "ripestat": fake_collector}),
+            mock.patch.object(oc.time, "sleep") as sleep,
+        ):
+            stdout, _ = self._run_main(
+                [
+                    "--code",
+                    CODE,
+                    "--asset-id",
+                    "1",
+                    "--sources",
+                    "rdap,ripestat",
+                    "--db",
+                    str(self.db),
+                    "--out-root",
+                    str(self.out_root),
+                    "--delay",
+                    "0.5",
+                ]
+            )
+        sleep.assert_called_once_with(0.5)
+        result = json.loads(stdout)
+        self.assertEqual(len(result["results"]), 2)
 
     def test_unknown_source_and_foreign_asset_are_rejected(self):
         with self.assertRaises(SystemExit):

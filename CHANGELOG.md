@@ -33,6 +33,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 ### Pruebas
 - 92 tests (+8) cubriendo Wayback, truncado de payload, `--workers`,
   `--compact`, lote de alcance, exportación HTML y coherencia de severidades.
+- Cobertura de líneas ampliada al **100 %** (117 tests) con caminos borde de
+  `check_scope`, `close_engagement`, `generate_report`, `generate_osint_report`,
+  `init_db`, `prune_reports`, `run_evidence` y `validate_report` (rollbacks,
+  PDF/HTML, errores de importación, stdin, timeout y propagación de exit).
 
 ### Seguridad
 - `run_evidence.py` redacta secretos (`sk-or-…`, tokens Bearer, claves privadas,

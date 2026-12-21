@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import import_nmap  # noqa: E402
+import init_db  # noqa: E402
 import migrate_db  # noqa: E402
 from import_nmap import import_to_db, summarize_hosts  # noqa: E402
 from init_db import init_database  # noqa: E402
@@ -89,6 +90,22 @@ class TestInitAndMigrate(unittest.TestCase):
     def test_init_database_missing_schema_raises(self):
         with self.assertRaises(FileNotFoundError):
             init_database(self.tmp / "x.db", self.tmp / "no-existe.sql")
+
+    def test_init_db_cli_main_with_seed(self):
+        db = self.tmp / "cli.db"
+        out = io.StringIO()
+        with (
+            mock.patch.object(
+                sys,
+                "argv",
+                ["init_db.py", "--db", str(db), "--schema", str(SCHEMA), "--seed"],
+            ),
+            redirect_stdout(out),
+        ):
+            init_db.main()
+        self.assertIn("Datos de prueba insertados", out.getvalue())
+        with sqlite3.connect(db) as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM engagements").fetchone()[0], 1)
 
     def test_migrate_adds_missing_columns_and_preserves_data(self):
         db = self.tmp / "old.db"
