@@ -41,7 +41,8 @@ sincronizados con `agents/*.md` (`cp agents/*.md ~/.config/opencode/agents/`).
 
 *`admin-general` es el único canal con el Operador. Los especialistas tienen
 `permissions` que deniegan la delegación en subagentes (no hay delegación
-recursiva) y operan con las herramientas/MCP habilitados en `opencode.json`;
+recursiva) y declaran acceso explícito a `read`, `glob`, `grep`, `shell`,
+`edit`, `webfetch`, `websearch`, `skill` y directorios externos acotados;
 `pentester` requiere autorización `AUTH-...` vigente y `soceng-engineer` opera
 en modo pasivo.*
 
@@ -50,14 +51,41 @@ en modo pasivo.*
 1. Copia la estructura de front-matter + secciones de un agente existente en `agents/`.
 2. Mantén el nombre del archivo igual al nombre del agente (sin `.md`).
 3. Usa `mode: subagent` salvo el orquestador (`primary`); deniega `subagent` en
-   `permissions` para evitar delegación recursiva (principio de mínimo privilegio).
+   `permissions` para evitar delegación recursiva (principio de mínimo privilegio)
+   y declara explícitamente las herramientas permitidas.
 4. Incluye las reglas HITL, alcance, secretos y trazabilidad del apartado 2, y el
    bloque `# Runtime de ejecución` (salida concisa, sin credenciales).
 5. Actualiza la tabla anterior, sincroniza `~/.config/opencode/agents/` y ejecuta
    `python3 -m unittest discover -s tests`.
 6. Los cambios de prompts deben validarse con `prompt-engineer` antes de commitear.
 
-## 5. Modelos
+## 5. Capacidad y permisos
+
+Los agentes operan con un presupuesto de pasos ampliado y permisos explícitos de
+herramientas. El aumento de capacidad no relaja las reglas HITL: las acciones
+activas, destructivas o instalaciones globales siguen requiriendo aprobación del
+Operador.
+
+| Agente | `steps` | Delegación (`subagent`) | Herramientas |
+| :--- | :---: | :---: | :--- |
+| `admin-general` | 120 | allow (`*`) | shell, edit, read/glob/grep, web, skill, external_directory |
+| `pentester` | 120 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `sys-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `sec-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `db-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `dev-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `soceng-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `report-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `prompt-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+
+Los directorios externos permitidos son `/tmp/opencode/**` y
+`~/.config/opencode/**` (laboratorio y agentes instalados). Cualquier otro acceso
+fuera del workspace debe justificarse y sigue sujeto a las reglas de seguridad.
+
+Cada prompt incluye un bloque `# Capacidad de razonamiento ampliada` con el ciclo
+planificar → actuar → verificar → corregir y autoevaluación antes de entregar.
+
+## 6. Modelos
 
 El modelo por defecto de los agentes se configura en
 `~/.config/opencode/opencode.json` (no versionado) y puede sobrescribirse por

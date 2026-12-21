@@ -25,6 +25,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   condensados sin bloques redundantes de proveedor/modelo y con contrato de
   salida breve (≤20 líneas o JSON compacto). Copias sincronizadas en
   `~/.config/opencode/agents/`.
+- **Capacidad de agentes:** `steps` ampliado a 100 (especialistas) y 120
+  (`admin-general`/`pentester`); permisos explícitos de `shell`, `edit`,
+  `read`/`glob`/`grep`, `webfetch`/`websearch`, `skill` y directorios externos
+  acotados (`/tmp/opencode/**`, `~/.config/opencode/**`); nuevo bloque de
+  razonamiento planificar → actuar → verificar → corregir en los 9 prompts.
 
 ### Rendimiento
 - `bruce_lib` cachea el parseo de IP/red/host (`lru_cache`) y comparte el
