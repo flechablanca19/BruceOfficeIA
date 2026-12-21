@@ -3,6 +3,21 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Añadido
+- Documentación gráfica profesional: banner y diez diagramas vectoriales (SVG)
+  con copia PNG @2x en `docs/assets/`: arquitectura general, flujo por fases,
+  equipo de agentes, gate de autorización, integridad de evidencia, OSINT
+  pasivo, modelo relacional, pipeline de informes, calidad/CI y arquitectura del
+  bridge.
+- Generador reproducible en `docs/assets/generator/` (`diagram_lib.py`,
+  `gen_core.py`, `gen_agents_sec.py`, `gen_data_flows.py`, `build.py` y
+  `render_svg.sh`) e índice de assets en `docs/assets/README.md`.
+- Diagramas integrados en `README.md`, `docs/ARCHITECTURE.md`,
+  `docs/DATABASE.md`, `docs/OPERACIONES.md`, `docs/AGENTS.md`,
+  `CONTRIBUTING.md` y `bridge/README.md`, sustituyendo los esquemas ASCII.
+
 ## [1.0.0] — 2026-12-20
 
 ### Añadido

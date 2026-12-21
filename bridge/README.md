@@ -5,21 +5,10 @@ que a su vez puede usar las herramientas del MCP `kali-linux`.
 
 ## Arquitectura
 
-```text
-Navegador
-   │  http://127.0.0.1:8090
-   ▼
-OpenWebUI (contenedor, red host)
-   │  OpenAI API compatible · http://localhost:5050/v1
-   ▼
-Bridge (Node.js, pm2)  ← este directorio
-   │  API HTTP de OpenCode · http://127.0.0.1:<puerto dinámico>
-   ▼
-OpenCode · agente admin-general · modelo openrouter/z-ai/glm-5.3:free
-   │  MCP (stdio por SSH)
-   ▼
-Kali Linux 192.168.68.102 · API 127.0.0.1:5000
-```
+![Arquitectura del bridge: navegador, OpenWebUI, bridge Node.js, OpenCode y Kali por SSH](../docs/assets/diagrams/bridge-architecture.svg)
+
+*Ruta de una petición y controles del bridge: Bearer API key, allowlist CORS,
+sesiones persistentes en JSON 0600 y traducción al agente `admin-general`.*
 
 OpenWebUI ya estaba configurado con:
 

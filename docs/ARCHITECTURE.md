@@ -54,20 +54,10 @@ Directorios de terceros instalados localmente (`agency-agents/`,
 
 ## 4. Componentes
 
-```text
- Operador (humano)
-      │ aprueba / autoriza
-      ▼
- admin-general ──delega──► 8 especialistas (agents/)
-      │
-      ├─► scripts/ (Python/Bash)  ──►  db/redteam.db (SQLite)
-      │        │                          ▲
-      │        └── evidencia + SHA-256 ───┘
-      │
-      ├─► MCP kali-linux (SSH)  ──►  herramientas activas (nmap, nikto, ...)
-      │
-      └─► bridge/ (Node.js)  ◄──►  OpenWebUI  ◄──►  Navegador
-```
+![Arquitectura general de BruceOfficeV1.0](assets/diagrams/system-overview.svg)
+
+*Interfaz y orquestación, plano de control, integraciones externas y capa de
+datos/trazabilidad. El detalle de cada componente está en los apartados 4.1–4.5.*
 
 ### 4.1 Capa de datos (`db/`)
 
@@ -113,19 +103,22 @@ llaves en [`kali-ssh-setup.md`](kali-ssh-setup.md).
 
 ## 5. Flujo de datos por fases
 
-```text
-Fase 0  Alcance        check_scope.py  →  assets
-        Autorización   authorize.py    →  authorizations + scope_manifests
-Fase 1  OSINT pasivo   osint_collect.py → evidence/.../osint + osint_sources/findings
-Fase 2  Actividad      run_evidence.py  →  evidence_runs + manifest SHA-256
-Fase 3  Análisis       parse_tools.py / cvss_util.py / import_nmap.py → findings
-Fase 4  Informes       generate_report.py → report_versions + reports/*.md|pdf
-        Cierre         close_engagement.py → engagements.status=closed
-```
+![Flujo operativo por fases: alcance y autorización, OSINT pasivo, ejecución controlada, análisis y cierre](assets/diagrams/workflow-phases.svg)
+
+| Fase | Script | Salida persistida |
+| :--- | :--- | :--- |
+| 0. Alcance | `check_scope.py` | `assets` (solo lectura) |
+| 0. Autorización | `authorize.py` | `authorizations` + `scope_manifests` |
+| 1. OSINT pasivo | `osint_collect.py` | `evidence/<ENG>/osint` + `osint_sources` / `osint_findings` |
+| 2. Actividad controlada | `run_evidence.py` | `evidence/<ENG>/runs` + `evidence_runs` + manifiesto SHA-256 |
+| 3. Análisis | `parse_tools.py` / `cvss_util.py` / `import_nmap.py` | `findings`, `evidences`, `cve_references` |
+| 4. Informes y cierre | `generate_report.py`, `validate_report.py`, `close_engagement.py` | `report_versions`, `reports/*.md|pdf`, `engagements.status=closed` |
 
 Detalle operativo e invocación de cada comando en [`OPERACIONES.md`](OPERACIONES.md).
 
 ## 6. Modelo de autorización
+
+![Gate de autorización deny-by-default y ciclo de vida de autorizaciones](assets/diagrams/authorization-gate.svg)
 
 1. El Operador aprueba explícitamente (referencia verificable en `approval_ref`).
 2. `authorize.py` valida que el objetivo pertenezca a `assets` y registra:
@@ -136,9 +129,12 @@ Detalle operativo e invocación de cada comando en [`OPERACIONES.md`](OPERACIONE
    con target dentro del activo y herramienta permitida; si algo falla, deniega
    con exit code 4.
 4. `close_engagement.py` desactiva autorizaciones activas (`expired`/`revoked`)
-   al cerrar el engagement.
+   al cerrar el engagement. La revocación es terminal; continuar exige una
+   autorización nueva.
 
 ## 7. Informes y retención
+
+![Pipeline de generación, validación y retención de informes](assets/diagrams/reporting-pipeline.svg)
 
 - Plantillas Jinja2 en `templates/` (`pentest_report_template.md`,
   `osint_report_template.md`, `security_review_template.md`,
@@ -147,11 +143,15 @@ Detalle operativo e invocación de cada comando en [`OPERACIONES.md`](OPERACIONE
   WeasyPrint, redacta rutas internas y registra hashes en `report_versions`.
 - `validate_report.py` comprueba secciones obligatorias (§1–§9), CVSS coherente,
   secretos, rutas internas y referencias en SQLite.
+- La vía OSINT (`generate_osint_report.py`) produce su propio informe con
+  procedencia y confianza, sin mezclar `osint_findings` con `findings`.
 - Política de retención: conservar solo la última versión por informe lógico
   (`prune_reports.py`) y el respaldo más reciente (`prune_backups.sh`). Ambas son
   dry-run por defecto.
 
 ## 8. Seguridad y datos sensibles
+
+![Cadena de custodia de evidencia y verificación independiente de hashes](assets/diagrams/evidence-integrity.svg)
 
 - **Clasificación de cambios:** `agent_logs` registra acciones de agentes con
   `approved_by_user`, autorización, comando y resultado.

@@ -1,5 +1,7 @@
 # BruceOfficeV1.0
 
+![BruceOffice V1.0 — laboratorio de Red Team con trazabilidad en SQLite](docs/assets/banner.svg)
+
 Laboratorio de Red Team y Ciberseguridad con trazabilidad en SQLite: autorizaciones
 human-in-the-loop, evidencia con integridad SHA-256, hallazgos verificados,
 referencias CVE, OSINT pasivo e informes reproducibles en Markdown/PDF.
@@ -24,22 +26,20 @@ Dependencias Python en `requirements.txt` (`pip install --user -r requirements.t
 
 ## Arquitectura
 
-```text
- Operador (humano)
-      │ aprueba / autoriza
-      ▼
- admin-general ──delega──► 8 especialistas (agents/)
-      │
-      ├─► scripts/ (Python/Bash)  ──►  db/redteam.db (SQLite)
-      │        │                          ▲
-      │        └── evidencia + SHA-256 ───┘
-      ├─► MCP kali-linux (SSH)  ──►  herramientas activas (nmap, nikto, ...)
-      └─► bridge/ (Node.js)  ◄──►  OpenWebUI  ◄──►  Navegador
-```
+![Arquitectura de BruceOfficeV1.0: interfaz y orquestación, plano de control, integraciones externas y datos](docs/assets/diagrams/system-overview.svg)
+
+*Interfaz y orquestación (Operador → OpenWebUI → Bridge → OpenCode → agentes),
+plano de control (alcance/HITL, evidencia, análisis/OSINT, informes),
+integraciones externas y trazabilidad en SQLite.*
 
 Detalle técnico en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Flujo operativo
+
+![Flujo operativo en cinco fases: alcance, OSINT pasivo, ejecución controlada, análisis y cierre](docs/assets/diagrams/workflow-phases.svg)
+
+*Cada fase produce artefactos verificables; los controles transversales (HITL,
+alcance, secretos y trazabilidad) aplican en todas.*
 
 | Fase | Herramientas |
 | :--- | :--- |
@@ -51,6 +51,14 @@ Detalle técnico en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 Procedimiento completo en [`docs/OPERACIONES.md`](docs/OPERACIONES.md). Tutorial
 reproducible paso a paso en [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+
+## Equipo de agentes
+
+![Organigrama: admin-general delega en ocho especialistas con ámbito y herramientas acotadas](docs/assets/diagrams/agent-team.svg)
+
+*Nueve agentes con mínimo privilegio: `admin-general` es el único interlocutor
+con el Operador y delega según especialidad. Reglas completas en
+[`docs/AGENTS.md`](docs/AGENTS.md).*
 
 ## Estructura
 
@@ -81,6 +89,15 @@ reproducible paso a paso en [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Estándares, flujo de trabajo y comprobaciones |
 | [`SECURITY.md`](SECURITY.md) | Modelo de seguridad y reporte de vulnerabilidades |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historial de cambios |
+
+### Diagramas
+
+Todos los diagramas están disponibles en SVG (fuente de verdad) y PNG @2x en
+[`docs/assets/`](docs/assets/README.md), junto con su generador reproducible:
+
+- [Arquitectura general](docs/assets/diagrams/system-overview.svg) · [Flujo por fases](docs/assets/diagrams/workflow-phases.svg) · [Equipo de agentes](docs/assets/diagrams/agent-team.svg)
+- [Gate de autorización](docs/assets/diagrams/authorization-gate.svg) · [Integridad de evidencia](docs/assets/diagrams/evidence-integrity.svg) · [OSINT pasivo](docs/assets/diagrams/osint-flow.svg)
+- [Modelo de datos](docs/assets/diagrams/data-model.svg) · [Pipeline de informes](docs/assets/diagrams/reporting-pipeline.svg) · [Calidad y CI](docs/assets/diagrams/quality-pipeline.svg) · [Bridge OpenWebUI ↔ OpenCode](docs/assets/diagrams/bridge-architecture.svg)
 
 ## Retención (política 2026-12-19)
 

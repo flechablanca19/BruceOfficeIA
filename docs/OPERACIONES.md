@@ -23,6 +23,11 @@ ejecuta actividad de red sin autorización registrada.
 
 ## 2. Flujo por fases
 
+![Flujo operativo en cinco fases con controles transversales](assets/diagrams/workflow-phases.svg)
+
+*Vista de conjunto: cada fase produce artefactos verificables y los controles
+transversales (HITL, alcance, secretos y trazabilidad) aplican en todas.*
+
 ### Fase 0 — Alcance y autorización
 
 ```bash
@@ -44,6 +49,12 @@ Cada autorización genera un manifiesto canónico en `scope_manifests` con SHA-2
 Sin autorización vigente y activo en `assets`, `run_evidence.py` deniega (exit 4).
 
 ### Fase 1 — OSINT pasivo (sin tráfico al objetivo)
+
+![OSINT pasivo: fuentes de terceros, colector, procedencia y frontera de confianza](assets/diagrams/osint-flow.svg)
+
+*Las consultas van a fuentes de terceros (RDAP, RIPEstat, Shodan InternetDB,
+Reverse DNS, crt.sh); el objetivo no recibe tráfico. Cada dato crudo se sella y
+las afirmaciones quedan como `verified = 0` hasta validación activa.*
 
 ```bash
 python3 scripts/osint_collect.py --code ENG-2026-002 --asset-id 3 --dry-run
@@ -97,6 +108,12 @@ python3 scripts/parse_tools.py headers --file headers.txt
   autorización.
 
 ## 3. Informes
+
+![Pipeline de informes: SQLite → Jinja2 → validación → registro y retención](assets/diagrams/reporting-pipeline.svg)
+
+*Generación reproducible desde SQLite, exportación opcional a PDF, validación
+pre-entrega (§1–§9, CVSS, CVE, secretos y rutas) y registro de hashes en
+`report_versions`.*
 
 ```bash
 # Informe de engagement completo (solo lectura por defecto)

@@ -33,20 +33,11 @@ Operador y delega en los especialistas según su especialidad.
 
 ## 3. Flujo de delegación
 
-```text
-Operador
-   │  objetivo + aprobación
-   ▼
-admin-general
-   ├─► sys-engineer     (infraestructura y laboratorio)
-   ├─► sec-engineer     (riesgo, controles, hardening)
-   ├─► pentester        (acción activa vía MCP Kali, con autorización AUTH-...)
-   ├─► soceng-engineer  (OSINT pasivo / concienciación)
-   ├─► db-engineer      (registro SQLite y consultas)
-   ├─► dev-engineer     (scripts/automatización)
-   ├─► report-engineer  (informe + CVSS)
-   └─► prompt-engineer  (mejora de prompts de cualquier agente)
-```
+![Organigrama del equipo: el Operador se comunica con admin-general, que delega en ocho especialistas](assets/diagrams/agent-team.svg)
+
+*`admin-general` es el único canal con el Operador. Cada especialista declara
+solo las herramientas que necesita (mínimo privilegio); `pentester` requiere
+autorización `AUTH-...` vigente y `soceng-engineer` opera en modo pasivo.*
 
 ## 4. Cómo añadir o modificar un agente
 

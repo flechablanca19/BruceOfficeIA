@@ -26,7 +26,7 @@ Requisitos: Python ≥ 3.11 (desarrollado y probado en 3.13), Bash, Node.js ≥ 
 
 ## 2. Estándares de código
 
-- **Formato y lint:** configuración en [`pyproject.toml`](../pyproject.toml)
+- **Formato y lint:** configuración en [`pyproject.toml`](pyproject.toml)
   (Ruff, Black y Mypy, línea 100, Python 3.11+). `.editorconfig` fija UTF-8, LF
   y espacio de 4/2.
 - **Python:** `from __future__ import annotations`, type hints en funciones
@@ -66,6 +66,11 @@ chore(deps): actualiza weasyprint
 ```
 
 ## 4. Comprobaciones obligatorias
+
+![Pipeline de calidad: pre-commit, quality.sh, CI, auditoría y cadena de suministro](docs/assets/diagrams/quality-pipeline.svg)
+
+*El mismo conjunto de comprobaciones se ejecuta en local y en CI; cualquier
+fallo detiene el flujo antes del merge.*
 
 ```bash
 ./scripts/quality.sh --require-lint
@@ -112,4 +117,4 @@ mypy scripts
 
 ## 6. Reportar problemas de seguridad
 
-No abras issues públicas para vulnerabilidades. Sigue [`SECURITY.md`](../SECURITY.md).
+No abras issues públicas para vulnerabilidades. Sigue [`SECURITY.md`](SECURITY.md).

@@ -16,19 +16,12 @@ Modelo de datos SQLite (`db/redteam.db`), definido en [`db/schema.sql`](../db/sc
 
 ## 2. Diagrama de relaciones
 
-```text
-engagements (1) ──< assets (N)
-     │                  │
-     ├──< authorizations (N) ──< scope_manifests (N)
-     │         │
-     │         └──< evidence_runs (N)   [authorization_id ON DELETE SET NULL]
-     ├──< findings (N) ──< evidences (N)
-     │        │
-     │        └──< cve_references (N)
-     ├──< osint_sources (N) ──< osint_findings (N)
-     ├──< report_versions (N)
-     └──< agent_logs (N)   [engagement_id ON DELETE SET NULL]
-```
+![Modelo relacional SQLite v2: 12 tablas, claves y relaciones](assets/diagrams/data-model.svg)
+
+*Esquema v2 completo. Las líneas continuas representan relaciones 1:N con FK
+obligatoria; las discontinuas, FK opcionales `ON DELETE SET NULL`. El detalle de
+columnas está en el apartado 3 y la fuente de verdad es
+[`db/schema.sql`](../db/schema.sql).*
 
 `assets`, `authorizations`, `findings`, `cve_references`, `osint_sources`,
 `osint_findings` y `report_versions` se eliminan en cascada al borrar su
