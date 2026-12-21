@@ -3,7 +3,7 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado [SemVer](https://semver.org/lang/es/).
 
-## [Unreleased]
+## [1.1.0] — 2026-12-20
 
 ### Añadido
 - Documentación gráfica profesional: banner y diez diagramas vectoriales (SVG)
@@ -15,8 +15,13 @@ versionado [SemVer](https://semver.org/lang/es/).
   `gen_core.py`, `gen_agents_sec.py`, `gen_data_flows.py`, `build.py` y
   `render_svg.sh`) e índice de assets en `docs/assets/README.md`.
 - Diagramas integrados en `README.md`, `docs/ARCHITECTURE.md`,
-  `docs/DATABASE.md`, `docs/OPERACIONES.md`, `docs/AGENTS.md`,
-  `CONTRIBUTING.md` y `bridge/README.md`, sustituyendo los esquemas ASCII.
+  `docs/DATABASE.md`, `docs/OPERACIONES.md`, `docs/AGENTS.md`, `SECURITY.md`,
+  `docs/TUTORIAL.md`, `CONTRIBUTING.md` y `bridge/README.md`, sustituyendo los
+  esquemas ASCII.
+- Optimización de los PNG @2x (`docs/assets/generator/optimize_png.py`):
+  cuantización adaptativa a 256 colores sin tramado, de ~6,2 MB a ~1,9 MB
+  (~70 % menos) sin pérdida apreciable; se ejecuta automáticamente al final de
+  `render_svg.sh` si Pillow está disponible.
 
 ## [1.0.0] — 2026-12-20
 

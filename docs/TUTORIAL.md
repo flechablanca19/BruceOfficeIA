@@ -11,6 +11,11 @@ engagement.
 > (inocuo). Para un laboratorio real, sustituye el activo por uno autorizado y
 > usa `nmap`/`curl` solo dentro de una autorización vigente.
 
+![Flujo operativo en cinco fases: alcance, OSINT pasivo, ejecución controlada, análisis y cierre](assets/diagrams/workflow-phases.svg)
+
+*El tutorial recorre las cinco fases del flujo operativo sobre una base temporal,
+sin tráfico de red.*
+
 Ejecuta todos los comandos desde la raíz del repositorio.
 
 ## 0. Preparar el entorno aislado
@@ -50,6 +55,12 @@ PY
 ```
 
 ## 2. Validar alcance y emitir autorización
+
+![Gate de autorización: aprobación explícita, vigencia y alcance](assets/diagrams/authorization-gate.svg)
+
+*Aunque el comando sea `echo`, se pasa por el mismo gate que una herramienta
+real: sin autorización `AUTH-...` vigente y activo en `assets`, `run_evidence.py`
+deniega con exit code 4.*
 
 `check_scope.py` es deny-by-default: devuelve `0` si el objetivo está en
 `assets` y `2` si está fuera de alcance.

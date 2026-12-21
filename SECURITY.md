@@ -15,6 +15,12 @@ Nunca ejecutes actividad activa sin:
 
 ## 2. Modelo de seguridad del proyecto
 
+![Gate de autorización HITL: criterios, denegación por defecto y ciclo de vida](docs/assets/diagrams/authorization-gate.svg)
+
+*El gate de `run_evidence.py` exige autorización activa, vigente (≤ 72 h),
+del mismo engagement, con el objetivo en alcance y la herramienta permitida;
+cualquier fallo deniega con exit code 4.*
+
 - **Autorización verificable:** `authorizations` + `scope_manifests` con hash
   canónico; vigencia máxima 72 h; revocación y cierre desactivan autorizaciones.
 - **Integridad de evidencia:** SHA-256 por archivo y por manifiesto de ejecución;

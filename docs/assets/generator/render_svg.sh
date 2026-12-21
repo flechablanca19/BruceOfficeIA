@@ -38,3 +38,10 @@ PY
     "file://$ASSETS/${f#./}" >/dev/null 2>&1
   echo "$f -> ${out} (${w}x${h} @2x)"
 done
+
+# Optimización opcional de PNG (cuantización a 256 colores) si Pillow está disponible.
+if python3 -c "import PIL" >/dev/null 2>&1; then
+  python3 "$(dirname "${BASH_SOURCE[0]}")/optimize_png.py"
+else
+  echo "[aviso] Pillow no está instalado; los PNG conservan color de 24 bits." >&2
+fi
