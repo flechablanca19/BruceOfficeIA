@@ -1,15 +1,24 @@
+import io
+import json
 import sqlite3
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from bruce_lib import check_scope, target_matches_asset  # noqa: E402
+import parse_tools  # noqa: E402
+from bruce_lib import (  # noqa: E402
+    check_scope,
+    sanitize_internal_paths,
+    target_matches_asset,
+)
 from cvss_util import cvss31_base_score, severity_from_score  # noqa: E402
-from parse_tools import parse_gobuster, parse_headers, parse_nikto  # noqa: E402
+from parse_tools import parse_gobuster, parse_headers, parse_nikto, parse_nmap_xml  # noqa: E402
 from validate_report import validate  # noqa: E402
 
 
@@ -49,6 +58,14 @@ class TestScope(unittest.TestCase):
         self.assertFalse(target_matches_asset("127.0.0.1", "209.13.97.59", "ip"))
         self.assertFalse(target_matches_asset("", "209.13.97.59", "ip"))
         self.assertFalse(target_matches_asset("not-an-ip-or-domain/xx", "app.lab.local", "webapp"))
+
+    def test_sanitize_internal_paths_redacts_any_user_home(self):
+        text = "ver /home/operador/scan.txt y /Users/alice/nota.md y /root/.ssh/id_rsa"
+        cleaned, count = sanitize_internal_paths(text)
+        self.assertEqual(count, 3)
+        self.assertNotIn("operador", cleaned)
+        self.assertNotIn("alice", cleaned)
+        self.assertIn("<ruta-interna-redactada>", cleaned)
 
     def test_check_scope_db(self):
         with tempfile.TemporaryDirectory() as td:
@@ -101,6 +118,71 @@ class TestParsers(unittest.TestCase):
         self.assertGreaterEqual(out["record_count"], 2)
         refs = [r for r in out["records"] if r["references"]]
         self.assertTrue(any("CVE-2003-1418" in r["references"] for r in refs))
+
+
+class TestParserEdgesAndCli(unittest.TestCase):
+    def test_parser_edge_cases(self):
+        noise = parse_nikto("linea sin prefijo\n+ Target Hostname: example.test\n")
+        self.assertEqual(noise["target"]["hostname"], "example.test")
+        self.assertEqual(noise["record_count"], 0)
+
+        empty = parse_gobuster("\n  \nlinea sin formato\n")
+        self.assertEqual(empty["count"], 0)
+
+        responses = parse_headers("HTTP/1.1 200 OK\nServer: nginx\nHTTP/1.1 404 Not Found\n")
+        self.assertEqual(responses["count"], 2)
+        self.assertEqual(responses["responses"][1]["status"], 404)
+
+    def test_parse_nmap_xml_skips_hosts_without_ip(self):
+        xml = (
+            "<nmaprun><host><status state='up'/>"
+            "<address addr='AA:BB:CC:DD:EE:FF' addrtype='mac'/></host></nmaprun>"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "scan.xml"
+            path.write_text(xml, encoding="utf-8")
+            parsed = parse_nmap_xml(path)
+        self.assertEqual(parsed["host_count"], 0)
+
+    def test_parse_tools_cli_outputs_json_and_rejects_missing_file(self):
+        def run(argv: list[str]) -> str:
+            out = io.StringIO()
+            with (
+                mock.patch.object(sys, "argv", ["parse_tools.py", *argv]),
+                redirect_stdout(out),
+            ):
+                parse_tools.main()
+            return out.getvalue()
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            nikto = tmp / "nikto.txt"
+            nikto.write_text("+ Target IP: 10.0.0.10\n+ /admin: found\n", encoding="utf-8")
+            gobuster = tmp / "gobuster.txt"
+            gobuster.write_text("/admin (Status: 200) [Size: 10]\n", encoding="utf-8")
+            headers = tmp / "headers.txt"
+            headers.write_text("HTTP/1.1 200 OK\nServer: nginx\n", encoding="utf-8")
+            xml = tmp / "scan.xml"
+            xml.write_text(
+                "<nmaprun><host><status state='up'/>"
+                "<address addr='10.0.0.10' addrtype='ipv4'/></host></nmaprun>",
+                encoding="utf-8",
+            )
+
+            self.assertEqual(json.loads(run(["nikto", "--file", str(nikto)]))["tool"], "nikto")
+            self.assertEqual(json.loads(run(["gobuster", "--file", str(gobuster)]))["count"], 1)
+            self.assertEqual(
+                json.loads(run(["headers", "--file", str(headers)]))["tool"], "curl-headers"
+            )
+
+            dest = tmp / "out.json"
+            stdout = run(["--out", str(dest), "nmap-xml", "--file", str(xml)])
+            self.assertIn("[OK] JSON normalizado guardado en:", stdout)
+            self.assertEqual(json.loads(dest.read_text(encoding="utf-8"))["host_count"], 1)
+
+            with self.assertRaises(SystemExit) as ctx:
+                run(["nikto", "--file", str(tmp / "no-existe.txt")])
+            self.assertIn("No existe el archivo", str(ctx.exception))
 
 
 class TestValidator(unittest.TestCase):

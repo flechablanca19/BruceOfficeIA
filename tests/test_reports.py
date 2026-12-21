@@ -380,6 +380,14 @@ class TestCloseEngagementCli(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
+    def test_end_date_before_start_date_is_rejected(self):
+        code, _, err = run_cli(
+            close_cli.main,
+            ["--code", "ENG-2026-001", "--db", str(self.db), "--end-date", "2000-01-01"],
+        )
+        self.assertNotEqual(code, 0)
+        self.assertIn("anterior a start_date", err)
+
     def test_dry_run_then_apply(self):
         code, out, err = run_cli(
             close_cli.main,

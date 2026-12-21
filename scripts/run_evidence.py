@@ -35,6 +35,7 @@ from bruce_lib import (  # noqa: E402
     get_engagement,
     iso_utc,
     parse_iso_utc,
+    redact_secrets,
     sha256_bytes,
     sha256_file,
     target_matches_asset,
@@ -150,6 +151,12 @@ def main() -> None:
         stdout_path = write_private(run_dir / "stdout.txt", stdout)
         stderr_path = write_private(run_dir / "stderr.txt", stderr)
 
+        # El comando puede contener credenciales (p. ej. tokens en URL/headers):
+        # se redactan antes de persistirlas en meta.json, manifiesto, BD y logs.
+        stored_argv = [redact_secrets(part) for part in cmd]
+        stored_command = shlex.join(stored_argv)
+        command_redacted = stored_argv != cmd
+
         meta = {
             "run_id": run_id,
             "engagement": eng["code"],
@@ -157,8 +164,9 @@ def main() -> None:
             "authorization_body_sha256": auth["body_sha256"],
             "target": args.target,
             "tool": args.tool,
-            "command_argv": cmd,
-            "command": shlex.join(cmd),
+            "command_argv": stored_argv,
+            "command": stored_command,
+            "command_redacted": command_redacted,
             "started_at": iso_utc(started),
             "finished_at": iso_utc(finished),
             "exit_code": exit_code,
@@ -244,6 +252,11 @@ def main() -> None:
             "secret_pattern_warnings": warnings,
         }
     )
+    if command_redacted:
+        print(
+            "[WARN] Se redactaron secretos del comando antes de guardarlo en la evidencia.",
+            file=sys.stderr,
+        )
     if warnings:
         print(
             f"[WARN] {warnings} coincidencia(s) de patrón de secreto en la salida; "

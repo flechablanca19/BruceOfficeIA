@@ -221,7 +221,8 @@ def redact_secrets(text: str) -> str:
 
 
 INTERNAL_PATH_SANITIZE_RE = re.compile(
-    r"(?P<path>/(?:home/kali|home/soporte|root|etc/mcp-kali)(?:/[^\s`'\")\]]*)?)"
+    r"(?P<path>/(?:home/[A-Za-z0-9._-]+|Users/[A-Za-z0-9._-]+|root|etc/mcp-kali)"
+    r"(?:/[^\s`'\")\]]*)?)"
 )
 
 

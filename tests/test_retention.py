@@ -1,16 +1,22 @@
 import hashlib
+import io
 import sqlite3
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import prune_reports as pr  # noqa: E402
 from close_engagement import plan_closure  # noqa: E402
+from init_db import init_database  # noqa: E402
 from prune_reports import parse_version, report_family, select_kept_ids  # noqa: E402
+
+SCHEMA = ROOT / "db" / "schema.sql"
 
 
 class TestReportRetention(unittest.TestCase):
@@ -154,6 +160,179 @@ class TestEvidenceRepair(unittest.TestCase):
             finally:
                 pr.REPO_ROOT = original_root
                 conn.close()
+
+
+class TestPruneReportsPipeline(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.reports = self.root / "reports"
+        self.reports.mkdir()
+        self.db = self.root / "redteam.db"
+        with redirect_stdout(io.StringIO()):
+            init_database(self.db, SCHEMA, seed=False)
+        self._orig_root = pr.REPO_ROOT
+        self._orig_reports = pr.REPORTS_DIR
+        pr.REPO_ROOT = self.root
+        pr.REPORTS_DIR = self.reports.resolve()
+
+    def tearDown(self):
+        pr.REPO_ROOT = self._orig_root
+        pr.REPORTS_DIR = self._orig_reports
+        self._tmp.cleanup()
+
+    def _seed(self) -> None:
+        (self.reports / "reporte_ENG_10_v1.0.md").write_text("viejo", encoding="utf-8")
+        (self.reports / "reporte_ENG_10_v1.0.md.sha256").write_text("old", encoding="utf-8")
+        (self.reports / "reporte_ENG_10_v1.1.md").write_text("vigente", encoding="utf-8")
+        (self.reports / "reporte_ENG_10_v1.1.md.sha256").write_text("new", encoding="utf-8")
+        (self.reports / "osint_ENG_10_v1.0.md").write_text("osint", encoding="utf-8")
+        (self.reports / "huerfano.txt").write_text("basura", encoding="utf-8")
+        (self.reports / "vacio").mkdir()
+        with sqlite3.connect(self.db) as conn:
+            conn.executescript("""
+                INSERT INTO engagements (id, code, client_name, scope_summary, start_date)
+                    VALUES (1, 'ENG-10', 'Cliente', 'Lab', '2026-01-01');
+                INSERT INTO assets (id, engagement_id, identifier, asset_type)
+                    VALUES (3, 1, '10.0.0.10', 'ip');
+                INSERT INTO findings (id, engagement_id, asset_id, finding_code, title, severity, description)
+                    VALUES (7, 1, 3, 'FND-7', 'Hallazgo', 'Low', 'Descripción');
+                INSERT INTO report_versions
+                    (id, engagement_id, asset_id, report_path, report_format, version, sha256, generated_at, generator)
+                VALUES
+                    (1, 1, 3, 'reports/reporte_ENG_10_v1.0.md', 'md', '1.0', 'x', '2026-12-01', 'manual'),
+                    (2, 1, 3, 'reports/reporte_ENG_10_v1.1.md', 'md', '1.1', 'y', '2026-12-19T09:00:00Z', 'scripts/generate_report.py'),
+                    (3, 1, 3, 'reports/osint_ENG_10_v1.0.md', 'md', '1.0', 'z', '2026-12-19', 'scripts/generate_osint_report.py');
+                INSERT INTO evidences
+                    (id, finding_id, file_path, evidence_type, sha256_hash, caption, tool, target, collected_at, verified)
+                VALUES
+                    (11, 7, 'reports/reporte_ENG_10_v1.0.md', 'other', 'x', 'vieja', 'nmap', '10.0.0.10', '2026-12-01', 1);
+                """)
+
+    def _run_main(self, *extra: str) -> str:
+        out = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["prune_reports.py", "--db", str(self.db), *extra]),
+            redirect_stdout(out),
+        ):
+            pr.main()
+        return out.getvalue()
+
+    def test_plan_rejects_report_path_outside_reports_dir(self):
+        rows = [
+            {
+                "id": 1,
+                "engagement_id": 1,
+                "asset_id": 3,
+                "report_path": "../evil.md",
+                "report_format": "md",
+                "version": "1.0",
+                "generator": "",
+            }
+        ]
+        with self.assertRaises(SystemExit):
+            pr.plan(rows)
+
+    def test_dry_run_reports_changes_without_touching_files_or_db(self):
+        self._seed()
+        output = self._run_main()
+        self.assertIn("Dry-run: ejecutar con --apply", output)
+        self.assertIn("[DRY-RUN] fila report_version #1", output)
+        self.assertIn("[DRY-RUN] archivo huérfano", output)
+        self.assertIn("[DRY-RUN] sidecar", output)
+        self.assertTrue((self.reports / "reporte_ENG_10_v1.0.md").exists())
+        self.assertTrue((self.reports / "huerfano.txt").exists())
+        with sqlite3.connect(self.db) as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM report_versions").fetchone()[0], 3)
+            self.assertEqual(conn.execute("SELECT id FROM evidences").fetchall(), [(11,)])
+
+    def test_apply_prunes_obsolete_rows_files_orphans_and_repairs_evidence(self):
+        self._seed()
+        output = self._run_main("--apply")
+        self.assertIn("[OK] Política aplicada", output)
+        self.assertIn("[DELETED DIR]", output)
+
+        self.assertFalse((self.reports / "reporte_ENG_10_v1.0.md").exists())
+        self.assertFalse((self.reports / "reporte_ENG_10_v1.0.md.sha256").exists())
+        self.assertFalse((self.reports / "huerfano.txt").exists())
+        self.assertFalse((self.reports / "vacio").exists())
+        self.assertTrue((self.reports / "reporte_ENG_10_v1.1.md").exists())
+        self.assertTrue((self.reports / "reporte_ENG_10_v1.1.md.sha256").exists())
+        self.assertTrue((self.reports / "osint_ENG_10_v1.0.md").exists())
+
+        with sqlite3.connect(self.db) as conn:
+            conn.row_factory = sqlite3.Row
+            kept_ids = {r[0] for r in conn.execute("SELECT id FROM report_versions")}
+            evidence = conn.execute(
+                "SELECT file_path, evidence_type, sha256_hash, verified, tool, target FROM evidences"
+            ).fetchall()
+            logs = conn.execute(
+                "SELECT action_summary FROM agent_logs WHERE action_summary LIKE '[RETENCION-INFORMES]%'"
+            ).fetchall()
+        self.assertEqual(kept_ids, {2, 3})
+        self.assertEqual(len(evidence), 1)
+        ev = evidence[0]
+        self.assertEqual(ev["file_path"], "reports/reporte_ENG_10_v1.1.md")
+        self.assertEqual(ev["evidence_type"], "other")
+        self.assertEqual(ev["verified"], 1)
+        self.assertEqual(ev["tool"], "nmap")
+        self.assertEqual(
+            ev["sha256_hash"],
+            hashlib.sha256((self.reports / "reporte_ENG_10_v1.1.md").read_bytes()).hexdigest(),
+        )
+        self.assertEqual(len(logs), 1)
+        self.assertIn("1 fila(s) obsoleta(s)", logs[0]["action_summary"])
+
+        # Una segunda pasada no tiene nada que podar.
+        again = self._run_main("--apply")
+        self.assertIn("No hay informes obsoletos que podar", again)
+
+    def test_apply_ignores_symlinks_pointing_outside_reports(self):
+        self._seed()
+        outside = self.root / "fuera.txt"
+        outside.write_text("no debe borrarse", encoding="utf-8")
+        link = self.reports / "enlace.txt"
+        link.symlink_to(outside)
+
+        self._run_main("--apply")
+
+        self.assertTrue(outside.exists())
+        self.assertTrue(link.is_symlink())
+
+    def test_evidence_repair_requires_a_kept_pentest_report(self):
+        self._seed()
+        with sqlite3.connect(self.db) as conn:
+            conn.row_factory = sqlite3.Row
+            with self.assertRaises(SystemExit):
+                pr.plan_evidence_repair(conn, [], set())
+
+    def test_evidence_repair_fails_if_kept_report_file_is_missing(self):
+        with sqlite3.connect(self.db) as conn:
+            conn.row_factory = sqlite3.Row
+            conn.executescript("""
+                INSERT INTO engagements (id, code, client_name, scope_summary, start_date)
+                    VALUES (1, 'ENG-10', 'Cliente', 'Lab', '2026-01-01');
+                INSERT INTO assets (id, engagement_id, identifier, asset_type)
+                    VALUES (3, 1, '10.0.0.10', 'ip');
+                INSERT INTO findings (id, engagement_id, asset_id, finding_code, title, severity, description)
+                    VALUES (7, 1, 3, 'FND-7', 'Hallazgo', 'Low', 'Descripción');
+                INSERT INTO evidences (id, finding_id, file_path, evidence_type)
+                    VALUES (11, 7, 'reports/viejo.md', 'other');
+            """)
+            kept_rows = [
+                {
+                    "id": 2,
+                    "engagement_id": 1,
+                    "asset_id": 3,
+                    "report_path": "reports/inexistente_v1.1.md",
+                    "report_format": "md",
+                    "version": "1.1",
+                    "generated_at": "2026-12-19",
+                    "generator": "scripts/generate_report.py",
+                }
+            ]
+            with self.assertRaises(SystemExit):
+                pr.plan_evidence_repair(conn, kept_rows, set())
 
 
 class TestCloseEngagementPlan(unittest.TestCase):

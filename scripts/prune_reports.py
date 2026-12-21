@@ -118,7 +118,11 @@ def plan(rows: list[dict]) -> dict:
     # Archivos existentes en reports/ que no pertenecen a la versión conservada
     if REPORTS_DIR.is_dir():
         for p in REPORTS_DIR.rglob("*"):
-            if p.is_file() and p.resolve() not in kept_files:
+            # No seguir symlinks: un enlace podría apuntar fuera de reports/ y
+            # resolverlo haría que unlink borrase el archivo destino externo.
+            if p.is_symlink() or not p.is_file():
+                continue
+            if p.resolve() not in kept_files:
                 candidate_files.add(p.resolve())
 
     files_to_delete = sorted(p for p in candidate_files if p.exists())

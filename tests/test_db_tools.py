@@ -5,10 +5,13 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import import_nmap  # noqa: E402
+import migrate_db  # noqa: E402
 from import_nmap import import_to_db, summarize_hosts  # noqa: E402
 from init_db import init_database  # noqa: E402
 from migrate_db import existing_columns, migrate, table_exists  # noqa: E402
@@ -200,6 +203,111 @@ class TestImportNmap(unittest.TestCase):
         self.assertEqual(rows[0][2], "Linux 6.x")
         self.assertIn("443/tcp https nginx", rows[0][3])
         self.assertEqual(logs, 2)
+
+
+class TestDbToolCli(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_migrate_cli_dry_run_apply_and_missing_db(self):
+        db = self.tmp / "empty.db"
+        sqlite3.connect(db).close()
+
+        out = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["migrate_db.py", "--db", str(db), "--dry-run"]),
+            redirect_stdout(out),
+        ):
+            migrate_db.main()
+        self.assertIn("[DRY-RUN] TABLA findings: no existe", out.getvalue())
+
+        out = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["migrate_db.py", "--db", str(db)]),
+            redirect_stdout(out),
+        ):
+            migrate_db.main()
+        self.assertIn("[OK] schema.sql aplicado", out.getvalue())
+        self.assertIn("Migración aplicada.", out.getvalue())
+
+        out = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["migrate_db.py", "--db", str(db), "--dry-run"]),
+            redirect_stdout(out),
+        ):
+            migrate_db.main()
+        self.assertIn("Esquema ya actualizado", out.getvalue())
+
+        with (
+            mock.patch.object(
+                sys, "argv", ["migrate_db.py", "--db", str(self.tmp / "no-existe.db")]
+            ),
+            self.assertRaises(SystemExit),
+        ):
+            migrate_db.main()
+
+    def test_import_nmap_cli_inserts_hosts_and_rejects_missing_xml(self):
+        db = self.tmp / "redteam.db"
+        with redirect_stdout(io.StringIO()):
+            init_database(db, SCHEMA, seed=True)
+        xml = self.tmp / "scan.xml"
+        xml.write_text(NMAP_XML, encoding="utf-8")
+
+        out = io.StringIO()
+        with (
+            mock.patch.object(
+                sys,
+                "argv",
+                [
+                    "import_nmap.py",
+                    "--code",
+                    "ENG-2026-001",
+                    "--xml",
+                    str(xml),
+                    "--db",
+                    str(db),
+                ],
+            ),
+            redirect_stdout(out),
+        ):
+            import_nmap.main()
+        self.assertIn("1 hosts activos encontrados, 1 insertados", out.getvalue())
+        with sqlite3.connect(db) as conn:
+            rows = conn.execute(
+                "SELECT identifier FROM assets WHERE identifier = '10.0.0.10'"
+            ).fetchall()
+        self.assertEqual(rows, [("10.0.0.10",)])
+
+        with (
+            mock.patch.object(
+                sys,
+                "argv",
+                [
+                    "import_nmap.py",
+                    "--code",
+                    "ENG-2026-001",
+                    "--xml",
+                    str(self.tmp / "no-existe.xml"),
+                    "--db",
+                    str(db),
+                ],
+            ),
+            self.assertRaises(SystemExit),
+        ):
+            import_nmap.main()
+
+    def test_summarize_hosts_skips_hosts_without_address(self):
+        parsed = {
+            "hosts": [
+                {"status": "up"},
+                {"status": "down", "address": "10.0.0.99"},
+            ]
+        }
+        self.assertEqual(summarize_hosts(parsed), [])
 
 
 if __name__ == "__main__":

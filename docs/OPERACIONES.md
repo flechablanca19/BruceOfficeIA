@@ -64,6 +64,9 @@ python3 scripts/generate_osint_report.py --code ENG-2026-002 --asset-id 3 [--reg
 ```
 
 - Fuentes soportadas: `rdap`, `ripestat`, `shodan-internetdb`, `reverse-dns`, `crt-sh` (solo dominios).
+- Las consultas sí generan tráfico saliente hacia servicios de terceros (nunca
+  al objetivo); por eso son pasivas y no requieren autorización `AUTH-...` de
+  actividad activa, aunque el activo debe existir en `assets` del engagement.
 - Cada consulta guarda JSON crudo + SHA-256 en `osint_sources`; afirmaciones en
   `osint_findings` con `verified = 0` (nunca se mezclan con `findings`).
 - Inventario de ASN/rango/DNSBL no prueba servicios del activo.

@@ -1,10 +1,10 @@
 # Tutorial — Engagement de ejemplo de principio a fin
 
 Guía reproducible que recorre todo el flujo de BruceOfficeV1.0 sobre una base de
-datos **temporal** y sin tráfico de red: crear engagement y activo, validar
-alcance, emitir autorización, ejecutar evidencia controlada, registrar un
-hallazgo, verificar integridad, generar y validar el informe, y cerrar el
-engagement.
+datos **temporal** y sin tráfico de red al objetivo ni a fuentes externas: crear
+engagement y activo, validar alcance, emitir autorización, ejecutar evidencia
+controlada, registrar un hallazgo, verificar integridad, generar y validar el
+informe, y cerrar el engagement.
 
 > **Seguridad:** todos los pasos escriben en `/tmp/bruce-tutorial`, no modifican
 > `db/redteam.db` ni `evidence/` del repositorio. El comando ejecutado es `echo`
@@ -13,8 +13,9 @@ engagement.
 
 ![Flujo operativo en cinco fases: alcance, OSINT pasivo, ejecución controlada, análisis y cierre](assets/diagrams/workflow-phases.svg)
 
-*El tutorial recorre las cinco fases del flujo operativo sobre una base temporal,
-sin tráfico de red.*
+*El tutorial recorre el flujo operativo sobre una base temporal y sin tráfico de
+red externo; la fase de OSINT pasivo (que consulta fuentes de terceros) se
+documenta en `docs/OPERACIONES.md` y no se ejecuta aquí.*
 
 Ejecuta todos los comandos desde la raíz del repositorio.
 

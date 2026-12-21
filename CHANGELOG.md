@@ -3,6 +3,25 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Seguridad
+- `run_evidence.py` redacta secretos (`sk-or-…`, tokens Bearer, claves privadas,
+  etc.) del comando antes de guardarlo en `meta.json`, manifiesto, SQLite y
+  `agent_logs`; la ejecución usa el argv original.
+- `prune_reports.py` ignora symlinks al buscar archivos huérfanos en `reports/`
+  para no resolverlos y borrar un destino externo.
+- `close_engagement.py` rechaza un `--end-date` anterior a `start_date`.
+- `sanitize_internal_paths()` redacta cualquier `/home/<usuario>` y
+  `/Users/<usuario>`, no solo rutas conocidas.
+- Documentación aclarada: el OSINT pasivo consulta fuentes de terceros (tráfico
+  saliente externo, nunca al objetivo) y el tutorial no ejecuta esa fase.
+
+### Pruebas
+- Cobertura ampliada del 78 % al 93 % (80 tests) con pruebas de
+  `prune_reports`, `authorize`, `verify_evidence`, `migrate_db`, `parse_tools`,
+  `import_nmap`, CLI de `close_engagement` y redacción de secretos/comandos.
+
 ## [1.1.0] — 2026-12-20
 
 ### Añadido

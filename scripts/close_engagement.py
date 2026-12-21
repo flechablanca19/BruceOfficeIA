@@ -91,6 +91,11 @@ def main() -> None:
     try:
         result = plan_closure(conn, args.code, args.end_date)
         eng = result["engagement"]
+        if eng.get("start_date") and args.end_date < eng["start_date"]:
+            raise SystemExit(
+                f"[ERROR] --end-date ({args.end_date}) es anterior a "
+                f"start_date ({eng['start_date']})"
+            )
         changes = result["auth_changes"]
 
         print(
