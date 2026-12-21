@@ -16,7 +16,7 @@ Convención general:
 | Script | Propósito | Uso principal |
 | :--- | :--- | :--- |
 | `bruce_lib.py` | Librería común: conexión, hashing, canonicalización, alcance, redacción | Se importa desde el resto de scripts |
-| `check_scope.py` | Valida que un objetivo esté en `assets` (deny-by-default, JSON) | `python3 scripts/check_scope.py --code ENG-2026-001 --target 10.0.0.5` |
+| `check_scope.py` | Valida que un objetivo esté en `assets` (deny-by-default, JSON; `--targets-file` para lotes, `--compact`) | `python3 scripts/check_scope.py --code ENG-2026-001 --target 10.0.0.5` |
 | `cvss_util.py` | CVSS v3.1 base score local y clasificación de severidad | Se importa / `--vector "CVSS:3.1/..."` |
 | `parse_tools.py` | Normaliza salidas de nikto, gobuster, headers y nmap-xml a JSON | `python3 scripts/parse_tools.py nmap-xml --file scan.xml` |
 
@@ -33,15 +33,15 @@ Convención general:
 
 | Script | Propósito | Uso principal |
 | :--- | :--- | :--- |
-| `osint_collect.py` | Consulta fuentes de terceros (RDAP, RIPEstat, Shodan InternetDB, PTR, crt.sh) y registra procedencia; nunca envía tráfico al objetivo | `python3 scripts/osint_collect.py --code ENG-2026-001 --asset-id 3 --sources rdap,ripestat` |
+| `osint_collect.py` | Consulta fuentes de terceros (RDAP, RIPEstat, Shodan InternetDB, PTR, crt.sh, Wayback CDX) y registra procedencia; nunca envía tráfico al objetivo (`--workers`, `--max-raw-bytes`, `--compact`) | `python3 scripts/osint_collect.py --code ENG-2026-001 --asset-id 3 --sources rdap,ripestat` |
 | `generate_osint_report.py` | Genera informe OSINT Markdown/PDF desde `osint_sources`/`osint_findings` | `python3 scripts/generate_osint_report.py --code ENG-2026-001 --asset-id 3 --register` |
 
 ## 4. Informes
 
 | Script | Propósito | Uso principal |
 | :--- | :--- | :--- |
-| `generate_report.py` | Genera informe pentest Markdown/PDF desde SQLite (solo lectura salvo `--register`) | `python3 scripts/generate_report.py --code ENG-2026-001 [--asset-id 3] [--version 1.1] [--register]` |
-| `validate_report.py` | Valida informe: secciones §1–§9, CVSS, secretos, rutas internas, CVE/finding en SQLite | `python3 scripts/validate_report.py --file reports/reporte_ENG-2026-001.md --code ENG-2026-001 --db db/redteam.db` |
+| `generate_report.py` | Genera informe pentest Markdown/PDF/HTML desde SQLite (solo lectura salvo `--register`) | `python3 scripts/generate_report.py --code ENG-2026-001 [--asset-id 3] [--version 1.1] [--html] [--register]` |
+| `validate_report.py` | Valida informe: secciones §1–§9, CVSS, secretos, rutas internas, CVE/finding en SQLite y conteos de severidad §1 vs §3 (`--compact`) | `python3 scripts/validate_report.py --file reports/reporte_ENG-2026-001.md --code ENG-2026-001 --db db/redteam.db` |
 | `prune_reports.py` | Retención: conserva la última versión por informe lógico; reasigna evidencias documentales | `python3 scripts/prune_reports.py [--apply]` |
 
 ## 5. Operación y mantenimiento

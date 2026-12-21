@@ -83,10 +83,10 @@ Catálogo completo en [`SCRIPTS.md`](SCRIPTS.md).
 
 ### 4.3 Agentes (`agents/` + `templates/`)
 
-Nueve definiciones de agente en Markdown con front-matter YAML (`name`, `role`,
-`description`, `color`, `tools`) y reglas operativas. El `admin-general` es el
-único interlocutor con el Operador y delega según especialidad. Ver
-[`AGENTS.md`](AGENTS.md).
+Nueve definiciones de agente en Markdown con front-matter compatible con
+OpenCode (`description`, `mode`, `model`, `steps`, `color`, `permissions`) y
+reglas operativas. El `admin-general` es el único interlocutor con el Operador y
+delega según especialidad. Ver [`AGENTS.md`](AGENTS.md).
 
 ### 4.4 Puente OpenWebUI ↔ OpenCode (`bridge/`)
 

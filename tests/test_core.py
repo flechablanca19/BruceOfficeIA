@@ -14,6 +14,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import parse_tools  # noqa: E402
 from bruce_lib import (  # noqa: E402
     check_scope,
+    check_scope_many,
+    emit_json,
     sanitize_internal_paths,
     target_matches_asset,
 )
@@ -85,7 +87,17 @@ class TestScope(unittest.TestCase):
             conn.row_factory = sqlite3.Row
             self.assertTrue(check_scope(conn, "ENG-T", "10.0.0.5")["allowed"])
             self.assertFalse(check_scope(conn, "ENG-T", "10.0.1.5")["allowed"])
+            batch = check_scope_many(conn, "ENG-T", ["10.0.0.5", "10.0.1.5"])
+            self.assertFalse(batch["all_allowed"])
+            self.assertEqual([r["allowed"] for r in batch["results"]], [True, False])
+            self.assertEqual(batch["engagement_code"], "ENG-T")
             conn.close()
+
+    def test_emit_json_compact(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            emit_json({"b": [1, 2], "a": "x"}, compact=True)
+        self.assertEqual(out.getvalue().strip(), '{"a":"x","b":[1,2]}')
 
 
 class TestParsers(unittest.TestCase):
@@ -242,6 +254,27 @@ texto
         self.assertFalse(res["ok"])
         self.assertTrue(any("secreto" in e.lower() for e in res["errors"]))
         self.assertTrue(any("Ruta interna" in e for e in res["errors"]))
+
+    def test_severity_counts_consistency(self):
+        base = self.GOOD.replace(
+            "## 1. Resumen Ejecutivo\ntexto",
+            "## 1. Resumen Ejecutivo\ntexto\n\n"
+            "| **Crítica (9.0 - 10.0)** | 1 |\n"
+            "| **Alta (7.0 - 8.9)** | 0 |\n\n"
+            "- **Total de Hallazgos:** 1",
+        ).replace(
+            "| FND-2026-003 | X |",
+            "| FND-2026-003 | X | a | **Critical** | 9.8 | open |",
+        )
+        res = self._validate_text(base)
+        self.assertTrue(res["ok"], res["errors"])
+        self.assertEqual(res["severity_counts_summary"].get("Critical"), 1)
+        self.assertEqual(res["severity_counts_matrix"].get("Critical"), 1)
+
+        bad = base.replace("**Crítica (9.0 - 10.0)** | 1", "**Crítica (9.0 - 10.0)** | 2")
+        res_bad = self._validate_text(bad)
+        self.assertFalse(res_bad["ok"])
+        self.assertTrue(any("incoherente" in e for e in res_bad["errors"]))
 
     def test_missing_section_and_unresolved(self):
         bad = (

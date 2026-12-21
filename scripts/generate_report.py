@@ -365,6 +365,25 @@ def export_to_pdf(markdown_text: str, pdf_path: Path) -> None:
     os.chmod(pdf_path, 0o600)
 
 
+def export_to_html(markdown_text: str, html_path: Path) -> None:
+    """Exporta el informe a un HTML autónomo (solo requiere `markdown`) con permisos 0600."""
+    try:
+        import markdown as md
+    except ImportError as exc:
+        raise RuntimeError("Faltan dependencias: pip install markdown") from exc
+
+    html_body = md.markdown(markdown_text, extensions=["tables", "fenced_code", "nl2br"])
+    full_html = (
+        "<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+        "<title>Informe de Evaluación de Seguridad</title>"
+        f"<style>{PDF_CSS}</style></head>"
+        f"<body>{html_body}</body></html>"
+    )
+    write_private(html_path, full_html)
+    os.chmod(html_path, 0o600)
+
+
 def _rel(path: Path) -> str:
     """Devuelve la ruta relativa al repo si es posible, o la absoluta."""
     resolved = path.resolve()
@@ -432,6 +451,9 @@ def main() -> None:
     parser.add_argument("--db", default=os.getenv("DB_PATH", str(DEFAULT_DB)))
     parser.add_argument("--out-dir", default=os.getenv("REPORTS_DIR", str(REPO_ROOT / "reports")))
     parser.add_argument("--no-pdf", action="store_true")
+    parser.add_argument(
+        "--html", action="store_true", help="Exportar además un HTML autónomo (requiere markdown)"
+    )
     parser.add_argument(
         "--register", action="store_true", help="Registrar versión y hashes en SQLite"
     )
@@ -502,6 +524,17 @@ def main() -> None:
         write_private(out_dir / f"{stem}.pdf.sha256", f"{pdf_sha}  {pdf_path.name}\n")
         outputs.append(("pdf", pdf_path))
         print(f"[OK] PDF generado en: {pdf_path}")
+
+    if args.html:
+        html_path = out_dir / f"{stem}.html"
+        try:
+            export_to_html(markdown_text, html_path)
+        except RuntimeError as exc:
+            raise SystemExit(f"[ERROR] {exc}") from exc
+        html_sha = sha256_file(html_path)
+        write_private(out_dir / f"{stem}.html.sha256", f"{html_sha}  {html_path.name}\n")
+        outputs.append(("html", html_path))
+        print(f"[OK] HTML generado en: {html_path}")
 
     if args.register:
         asset_id = data["selected_asset"]["id"] if data["selected_asset"] else None

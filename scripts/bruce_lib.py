@@ -16,6 +16,7 @@ import os
 import re
 import sqlite3
 from datetime import UTC, datetime
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
@@ -115,6 +116,25 @@ def get_engagement(conn: sqlite3.Connection, code: str) -> sqlite3.Row:
 _PORT_RE = re.compile(r"^(\[[0-9a-fA-F:]+\]|[^:]+):(\d{1,5})$")
 
 
+@lru_cache(maxsize=512)
+def _ip_address(value: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    """Parsea una IP literal (cacheado para evitar repeticiones en barridos de alcance)."""
+    try:
+        return ipaddress.ip_address(value.strip("[]"))
+    except ValueError:
+        return None
+
+
+@lru_cache(maxsize=512)
+def _ip_network(value: str) -> ipaddress.IPv4Network | ipaddress.IPv6Network | None:
+    """Parsea un CIDR/IP como red (cacheado)."""
+    try:
+        return ipaddress.ip_network(value, strict=False)
+    except ValueError:
+        return None
+
+
+@lru_cache(maxsize=512)
 def extract_host(value: str) -> str:
     """Extrae host normalizado (minúsculas) de una URL, IP, host:puerto o dominio."""
     raw = (value or "").strip()
@@ -143,16 +163,12 @@ def target_matches_asset(target: str, identifier: str, asset_type: str) -> bool:
         return False
 
     # 1) IP literal
-    try:
-        ip = ipaddress.ip_address(t.strip("[]"))
-        try:
-            net = ipaddress.ip_network(ident, strict=False)
+    ip = _ip_address(t)
+    if ip is not None:
+        net = _ip_network(ident)
+        if net is not None:
             return ip.version == net.version and ip in net
-        except ValueError:
-            pass
         return str(ip) == ident
-    except ValueError:
-        pass
 
     # 2) Host / URL / dominio
     host = extract_host(t)
@@ -166,6 +182,19 @@ def target_matches_asset(target: str, identifier: str, asset_type: str) -> bool:
     return False
 
 
+def _sort_matches(matches: list[sqlite3.Row], target: str) -> list[sqlite3.Row]:
+    """Ordena coincidencias de la más específica (exacta) a la más general (CIDR/subdominio)."""
+    ident_target = (target or "").strip()
+    host_target = extract_host(target or "")
+
+    def _specificity(row: sqlite3.Row) -> tuple[int, int]:
+        ident = (row["identifier"] or "").strip()
+        exact = ident == ident_target or extract_host(ident) == host_target
+        return (0 if exact else 1, int(row["id"]))
+
+    return sorted(matches, key=_specificity)
+
+
 def find_scope_matches(
     conn: sqlite3.Connection, engagement_id: int, target: str
 ) -> list[sqlite3.Row]:
@@ -175,21 +204,11 @@ def find_scope_matches(
         (engagement_id,),
     ).fetchall()
     matches = [r for r in rows if target_matches_asset(target, r["identifier"], r["asset_type"])]
-
-    def _specificity(row: sqlite3.Row) -> tuple[int, int]:
-        ident = (row["identifier"] or "").strip()
-        target_s = (target or "").strip()
-        # 0 = coincidencia exacta (IP/host/URL), 1 = CIDR o subdominio
-        exact = ident == target_s or extract_host(ident) == extract_host(target_s)
-        return (0 if exact else 1, int(row["id"]))
-
-    return sorted(matches, key=_specificity)
+    return _sort_matches(matches, target)
 
 
-def check_scope(conn: sqlite3.Connection, engagement_code: str, target: str) -> dict:
-    """Verifica un objetivo contra los activos autorizados del engagement."""
-    eng = get_engagement(conn, engagement_code)
-    matches = find_scope_matches(conn, eng["id"], target)
+def _scope_result(eng: sqlite3.Row, target: str, matches: list[sqlite3.Row]) -> dict:
+    """Construye el resultado normalizado de una comprobación de alcance."""
     return {
         "allowed": bool(matches),
         "engagement_id": eng["id"],
@@ -197,6 +216,36 @@ def check_scope(conn: sqlite3.Connection, engagement_code: str, target: str) -> 
         "target": target,
         "matches": [dict(m) for m in matches],
         "reason": "ok" if matches else "target_out_of_scope",
+    }
+
+
+def check_scope(conn: sqlite3.Connection, engagement_code: str, target: str) -> dict:
+    """Verifica un objetivo contra los activos autorizados del engagement."""
+    eng = get_engagement(conn, engagement_code)
+    matches = find_scope_matches(conn, eng["id"], target)
+    return _scope_result(eng, target, matches)
+
+
+def check_scope_many(conn: sqlite3.Connection, engagement_code: str, targets: list[str]) -> dict:
+    """Verifica varios objetivos reutilizando una sola lectura de activos y engagement."""
+    eng = get_engagement(conn, engagement_code)
+    asset_rows = conn.execute(
+        "SELECT id, identifier, asset_type, os_or_stack FROM assets WHERE engagement_id = ? ORDER BY id",
+        (eng["id"],),
+    ).fetchall()
+    results = []
+    for target in targets:
+        matches = [
+            r
+            for r in asset_rows
+            if target_matches_asset(target, r["identifier"], r["asset_type"])
+        ]
+        results.append(_scope_result(eng, target, _sort_matches(matches, target)))
+    return {
+        "engagement_code": eng["code"],
+        "engagement_id": eng["id"],
+        "all_allowed": all(r["allowed"] for r in results) if results else False,
+        "results": results,
     }
 
 
@@ -250,6 +299,16 @@ def find_secret_hits(text: str) -> list[tuple[str, str]]:
 # ---------------------------------------------------------------------------
 # Utilidades de consola
 # ---------------------------------------------------------------------------
-def emit_json(obj: object) -> None:
-    """Imprime ``obj`` como JSON legible ordenado por claves en stdout."""
-    print(json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True))
+def emit_json(obj: object, compact: bool | None = None) -> None:
+    """Imprime ``obj`` como JSON ordenado por claves en stdout.
+
+    Con ``compact=True`` (o la variable de entorno ``BRUCE_JSON_COMPACT=1``) se
+    emite una sola línea sin espacios: reduce tokens al consumir la salida desde
+    agentes sin perder validez JSON.
+    """
+    if compact is None:
+        compact = os.getenv("BRUCE_JSON_COMPACT", "").strip().lower() in {"1", "true", "yes", "on"}
+    if compact:
+        print(json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+    else:
+        print(json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True))

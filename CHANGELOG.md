@@ -5,6 +5,35 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Añadido
+- **OSINT/Ingeniería social:** nueva fuente pasiva `wayback` (Wayback CDX) que
+  extrae URLs históricas y marca rutas potencialmente sensibles (`admin`,
+  `login`, `backup`, `.env`, `vpn`, ...) como indicio de baja confianza.
+- **Rendimiento OSINT:** `osint_collect.py --workers N` consulta fuentes en
+  paralelo y `--max-raw-bytes` limita el JSON crudo guardado (resumen con
+  SHA-256 del original si se excede).
+- **Alcance por lotes:** `check_scope.py --targets-file` valida múltiples
+  objetivos reutilizando una sola lectura de engagement/activos.
+- **Informes:** `generate_report.py --html` exporta un HTML autónomo con CSS y
+  sidecar `.sha256` (registrable en `report_versions`).
+- **Calidad de informes:** `validate_report.py` cruza los conteos de severidad
+  de §1 con la matriz §3 y el total declarado.
+- **Ahorro de tokens:** salida JSON compacta con `--compact` (o
+  `BRUCE_JSON_COMPACT=1`) en `check_scope`, `validate_report` y `osint_collect`.
+- **Agentes:** front-matter compatible con OpenCode (`mode`, `steps`,
+  `permissions` con delegación recursiva denegada en especialistas); prompts
+  condensados sin bloques redundantes de proveedor/modelo y con contrato de
+  salida breve (≤20 líneas o JSON compacto). Copias sincronizadas en
+  `~/.config/opencode/agents/`.
+
+### Rendimiento
+- `bruce_lib` cachea el parseo de IP/red/host (`lru_cache`) y comparte el
+  criterio de ordenación de coincidencias de alcance.
+
+### Pruebas
+- 92 tests (+8) cubriendo Wayback, truncado de payload, `--workers`,
+  `--compact`, lote de alcance, exportación HTML y coherencia de severidades.
+
 ### Seguridad
 - `run_evidence.py` redacta secretos (`sk-or-…`, tokens Bearer, claves privadas,
   etc.) del comando antes de guardarlo en `meta.json`, manifiesto, SQLite y

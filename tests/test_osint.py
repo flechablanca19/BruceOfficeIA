@@ -105,6 +105,34 @@ class TestOsintCollectors(unittest.TestCase):
         self.assertEqual(len(out["claims"]), 1)
         self.assertIn("2 certificado(s)", out["claims"][0]["value"])
 
+    def test_collect_wayback_extracts_urls_and_sensitive_paths(self):
+        payload = [
+            ["original", "timestamp", "statuscode"],
+            ["https://lab.example/", "20200101", "200"],
+            ["https://lab.example/admin/login", "20200102", "200"],
+            ["https://lab.example/about", "20200103", "200"],
+        ]
+        with mock.patch.object(oc, "_fetch_json", return_value=(payload, 200)):
+            out = oc.collect_wayback("lab.example", 5)
+        cats = {c["category"]: c for c in out["claims"]}
+        self.assertIn("exposicion_web", cats)
+        self.assertIn("rutas_expuestas", cats)
+        self.assertIn("admin/login", cats["rutas_expuestas"]["value"])
+        self.assertIn("3 URL(s)", cats["exposicion_web"]["value"])
+
+        with mock.patch.object(oc, "_fetch_json", return_value=(["x"], 200)):
+            empty = oc.collect_wayback("lab.example", 5)
+        self.assertEqual(empty["claims"], [])
+
+    def test_serialize_payload_truncates_large_payload(self):
+        big = {"data": "x" * 1000}
+        text = oc._serialize_payload(big, 300)
+        parsed = json.loads(text)
+        self.assertTrue(parsed["truncated"])
+        self.assertGreater(parsed["original_bytes"], 300)
+        self.assertEqual(len(parsed["original_sha256"]), 64)
+        self.assertNotIn("truncated", oc._serialize_payload({"a": 1}, 4096))
+
     def test_collect_reverse_dns_success_and_error(self):
         with mock.patch.object(
             oc.socket, "gethostbyaddr", return_value=("host.example", ["alias.example"], [TARGET])
@@ -244,6 +272,82 @@ class TestOsintMain(unittest.TestCase):
             findings = conn.execute("SELECT COUNT(*) FROM osint_findings").fetchone()[0]
         self.assertEqual(source[0], "error: ConnectionError")
         self.assertEqual(findings, 0)
+
+    def test_dry_run_plans_wayback_for_domain_and_omits_shodan(self):
+        with sqlite3.connect(self.db) as conn:
+            conn.execute(
+                "INSERT INTO assets (engagement_id, identifier, asset_type) VALUES (?, ?, 'webapp')",
+                (self.eng_id, "https://lab.example"),
+            )
+        stdout, _ = self._run_main(
+            [
+                "--code",
+                CODE,
+                "--asset-id",
+                "2",
+                "--db",
+                str(self.db),
+                "--out-root",
+                str(self.out_root),
+                "--dry-run",
+                "--compact",
+            ]
+        )
+        payload = json.loads(stdout.split("\n[DRY-RUN]")[0])
+        joined = "\n".join(payload["planned_requests"])
+        self.assertIn("wayback: https://web.archive.org/cdx/search/cdx?url=lab.example", joined)
+        self.assertIn("crt-sh", joined)
+        self.assertNotIn("shodan", joined)
+        self.assertEqual(payload["asset"], "lab.example")
+        self.assertFalse(self.out_root.exists())
+
+    def test_parallel_workers_register_all_sources(self):
+        def fake_collector(name):
+            def _collector(identifier: str, _timeout: int) -> dict:
+                return {
+                    "url": f"https://example.test/{name}",
+                    "query": identifier,
+                    "payload": {"name": name},
+                    "http_status": 200,
+                    "claims": [
+                        {
+                            "category": "prueba",
+                            "claim": name,
+                            "value": identifier,
+                            "confidence": "medium",
+                        }
+                    ],
+                }
+
+            return _collector
+
+        with mock.patch.dict(
+            oc.COLLECTORS, {"rdap": fake_collector("rdap"), "ripestat": fake_collector("ripestat")}
+        ):
+            stdout, _ = self._run_main(
+                [
+                    "--code",
+                    CODE,
+                    "--asset-id",
+                    "1",
+                    "--sources",
+                    "rdap,ripestat",
+                    "--db",
+                    str(self.db),
+                    "--out-root",
+                    str(self.out_root),
+                    "--workers",
+                    "2",
+                    "--delay",
+                    "0",
+                ]
+            )
+        result = json.loads(stdout)
+        self.assertEqual([r["source"] for r in result["results"]], ["rdap", "ripestat"])
+        self.assertTrue(all(r["status"] == "ok" for r in result["results"]))
+        with sqlite3.connect(self.db) as conn:
+            count = conn.execute("SELECT COUNT(*) FROM osint_sources").fetchone()[0]
+        self.assertEqual(count, 2)
 
     def test_unknown_source_and_foreign_asset_are_rejected(self):
         with self.assertRaises(SystemExit):

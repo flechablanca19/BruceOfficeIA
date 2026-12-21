@@ -1,23 +1,27 @@
 # Agentes — BruceOfficeV1.0
 
 El equipo está formado por **9 agentes** definidos en `agents/*.md`. Cada archivo
-tiene front-matter YAML (`name`, `role`, `description`, `color`, `tools`) seguido
-del system prompt operativo. El `admin-general` es el único interlocutor con el
-Operador y delega en los especialistas según su especialidad.
+tiene front-matter compatible con OpenCode (`description`, `mode`, `model`,
+`steps`, `color`, `permissions`) seguido del system prompt operativo. El nombre
+del agente es el del archivo (sin `.md`). El `admin-general` es el único
+interlocutor con el Operador y delega en los especialistas según su especialidad.
+
+Los agentes instalados en `~/.config/opencode/agents/` deben mantenerse
+sincronizados con `agents/*.md` (`cp agents/*.md ~/.config/opencode/agents/`).
 
 ## 1. Plantilla del equipo
 
-| Agente | Rol | Herramientas declaradas | Ámbito principal |
-| :--- | :--- | :--- | :--- |
-| `admin-general` | Administrador General y Orquestador Red Team | agent-delegation, file-read, file-write, sqlite-query | Contacto con el Operador, planificación, delegación, autorizaciones, consolidación |
-| `sys-engineer` | Ingeniero en Sistemas e Infraestructura | shell-exec, file-read, file-write | Linux/Windows, redes, Docker, servicios en segundo plano, SSH |
-| `sec-engineer` | Ingeniero en Ciberseguridad y Arquitectura | file-read, file-write | Análisis de riesgos, hardening, marcos normativos (OWASP, NIST, CIS, ISO 27001) |
-| `pentester` | Ingeniero Pentester (Operaciones Ofensivas) | kali-mcp, file-read, file-write | Reconocimiento, enumeración, validación, post-explotación ética vía MCP Kali |
-| `db-engineer` | Ingeniero en Bases de Datos | sqlite-query, file-read, file-write | Esquema SQLite, integridad referencial, consultas de activos/hallazgos/evidencias |
-| `dev-engineer` | Ingeniero en Desarrollo y Automatización | file-read, file-write, shell-exec | Scripts Python/Bash/Go, parsers de herramientas, automatización de reportes |
-| `soceng-engineer` | Ingeniero en Ingeniería Social y OSINT | file-read, file-write | OSINT, superficie de exposición humana, campañas controladas de concienciación |
-| `report-engineer` | Ingeniero en Reportes de Ciberseguridad | file-read, file-write, sqlite-query | Informes ejecutivos/técnicos, métricas CVSS, exportación Markdown/PDF/HTML |
-| `prompt-engineer` | Ingeniero en Prompts y Optimización de Agentes | file-read, file-write | Auditoría y mejora de system prompts, plantillas y flujos de razonamiento |
+| Agente | Rol | Modo | Ámbito principal |
+| :--- | :--- | :---: | :--- |
+| `admin-general` | Administrador General y Orquestador Red Team | primary | Contacto con el Operador, planificación, delegación, autorizaciones, consolidación |
+| `sys-engineer` | Ingeniero en Sistemas e Infraestructura | subagent | Linux/Windows, redes, Docker, servicios en segundo plano, SSH |
+| `sec-engineer` | Ingeniero en Ciberseguridad y Arquitectura | subagent | Análisis de riesgos, hardening, marcos normativos (OWASP, NIST, CIS, ISO 27001) |
+| `pentester` | Ingeniero Pentester (Operaciones Ofensivas) | subagent | Reconocimiento, enumeración, validación, post-explotación ética vía MCP Kali |
+| `db-engineer` | Ingeniero en Bases de Datos | subagent | Esquema SQLite, integridad referencial, consultas de activos/hallazgos/evidencias |
+| `dev-engineer` | Ingeniero en Desarrollo y Automatización | subagent | Scripts Python/Bash/Go, parsers de herramientas, automatización de reportes |
+| `soceng-engineer` | Ingeniero en Ingeniería Social y OSINT | subagent | OSINT, superficie de exposición humana, campañas controladas de concienciación |
+| `report-engineer` | Ingeniero en Reportes de Ciberseguridad | subagent | Informes ejecutivos/técnicos, métricas CVSS, exportación Markdown/PDF/HTML |
+| `prompt-engineer` | Ingeniero en Prompts y Optimización de Agentes | subagent | Auditoría y mejora de system prompts, plantillas y flujos de razonamiento |
 
 ## 2. Reglas críticas (todas las delegaciones)
 
@@ -35,22 +39,30 @@ Operador y delega en los especialistas según su especialidad.
 
 ![Organigrama del equipo: el Operador se comunica con admin-general, que delega en ocho especialistas](assets/diagrams/agent-team.svg)
 
-*`admin-general` es el único canal con el Operador. Cada especialista declara
-solo las herramientas que necesita (mínimo privilegio); `pentester` requiere
-autorización `AUTH-...` vigente y `soceng-engineer` opera en modo pasivo.*
+*`admin-general` es el único canal con el Operador. Los especialistas tienen
+`permissions` que deniegan la delegación en subagentes (no hay delegación
+recursiva) y operan con las herramientas/MCP habilitados en `opencode.json`;
+`pentester` requiere autorización `AUTH-...` vigente y `soceng-engineer` opera
+en modo pasivo.*
 
 ## 4. Cómo añadir o modificar un agente
 
-1. Copia la estructura YAML + secciones de un agente existente en `agents/`.
-2. Mantén `name` igual al nombre del archivo (sin `.md`).
-3. Declara solo las herramientas realmente necesarias (principio de mínimo privilegio).
-4. Incluye las reglas HITL, alcance, secretos y trazabilidad del apartado 2.
-5. Actualiza la tabla anterior y ejecuta `python3 -m unittest discover -s tests`.
+1. Copia la estructura de front-matter + secciones de un agente existente en `agents/`.
+2. Mantén el nombre del archivo igual al nombre del agente (sin `.md`).
+3. Usa `mode: subagent` salvo el orquestador (`primary`); deniega `subagent` en
+   `permissions` para evitar delegación recursiva (principio de mínimo privilegio).
+4. Incluye las reglas HITL, alcance, secretos y trazabilidad del apartado 2, y el
+   bloque `# Runtime de ejecución` (salida concisa, sin credenciales).
+5. Actualiza la tabla anterior, sincroniza `~/.config/opencode/agents/` y ejecuta
+   `python3 -m unittest discover -s tests`.
 6. Los cambios de prompts deben validarse con `prompt-engineer` antes de commitear.
 
 ## 5. Modelos
 
 El modelo por defecto de los agentes se configura en
 `~/.config/opencode/opencode.json` (no versionado) y puede sobrescribirse por
-agente. El puente de OpenWebUI usa `OPENCODE_AGENT` y `OPENCODE_MODEL_PROVIDER` /
+agente en el front-matter (`model`). Los prompts evitan duplicar credenciales o
+listas de modelos y delegan la configuración al runtime; la salida de cada agente
+debe ser concisa (≤20 líneas o JSON con `--compact`) para reducir consumo de
+tokens. El puente de OpenWebUI usa `OPENCODE_AGENT` y `OPENCODE_MODEL_PROVIDER` /
 `OPENCODE_MODEL_ID` (ver `.env.example` y `bridge/README.md`).

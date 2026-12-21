@@ -7,14 +7,16 @@ Solo consulta servicios de terceros (no envía tráfico al activo objetivo):
   - shodan-internetdb : Shodan InternetDB (sin API key)
   - reverse-dns       : PTR vía DNS
   - crt-sh            : Certificados (solo dominios)
+  - wayback           : URLs históricas archivadas (Wayback CDX; solo dominios)
 
-Guarda el JSON crudo en `evidence/<ENG>/osint/` con SHA-256 y registra la fuente
-en `osint_sources` y afirmaciones NO verificadas en `osint_findings`.
+Guarda el JSON crudo en `evidence/<ENG>/osint/` con SHA-256 (con tope
+`--max-raw-bytes`) y registra la fuente en `osint_sources` y afirmaciones NO
+verificadas en `osint_findings`.
 
 Uso:
   python3 scripts/osint_collect.py --code ENG-2026-002 --asset-id 3 --dry-run
   python3 scripts/osint_collect.py --code ENG-2026-002 --asset-id 3 \
-      --sources rdap,ripestat,shodan-internetdb,reverse-dns
+      --sources rdap,ripestat,shodan-internetdb,reverse-dns --workers 3 --compact
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ import json
 import socket
 import sys
 import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote
 
@@ -36,15 +40,33 @@ from bruce_lib import (  # noqa: E402
     REPO_ROOT,
     connect_db,
     emit_json,
+    extract_host,
     get_engagement,
     iso_utc,
+    sha256_bytes,
     sha256_file,
     utc_now,
     write_private,
 )
 
 USER_AGENT = "BruceOffice-OSINT/1.0 (passive authorized security audit)"
-DEFAULT_SOURCES = ["rdap", "ripestat", "shodan-internetdb", "reverse-dns"]
+DEFAULT_SOURCES = ["rdap", "ripestat", "shodan-internetdb", "reverse-dns", "wayback"]
+DEFAULT_MAX_RAW_BYTES = 524288  # 512 KiB por respuesta cruda
+
+# Rutas frecuentes que aumentan la superficie de ingeniería social (solo indicio).
+SENSITIVE_PATH_HINTS = (
+    "admin",
+    "login",
+    "backup",
+    "config",
+    ".env",
+    "password",
+    "secret",
+    "internal",
+    "private",
+    "vpn",
+    "portal",
+)
 
 
 def _fetch_json(url: str, timeout: int) -> tuple[object, int]:
@@ -226,13 +248,97 @@ def collect_crt_sh(identifier: str, timeout: int) -> dict:
     }
 
 
-COLLECTORS = {
+def collect_wayback(identifier: str, timeout: int) -> dict:
+    """Consulta Wayback CDX y resume URLs históricas y rutas potencialmente sensibles."""
+    url = (
+        "https://web.archive.org/cdx/search/cdx"
+        f"?url={quote(identifier)}&matchType=domain&output=json"
+        "&fl=original,timestamp,statuscode&collapse=urlkey&limit=200"
+        "&filter=statuscode:200"
+    )
+    data, status = _fetch_json(url, timeout)
+    claims = []
+    urls: list[str] = []
+    if isinstance(data, list) and len(data) > 1:
+        for row in data[1:]:
+            if isinstance(row, list) and row and str(row[0]).strip():
+                urls.append(str(row[0]).strip())
+        urls = sorted(set(urls))
+        if urls:
+            claims.append(
+                {
+                    "category": "exposicion_web",
+                    "claim": "URLs históricas archivadas (Wayback CDX, no verificado)",
+                    "value": f"{len(urls)} URL(s); {', '.join(urls[:15])[:800]}",
+                    "confidence": "medium",
+                }
+            )
+        sensitive = [u for u in urls if any(hint in u.lower() for hint in SENSITIVE_PATH_HINTS)]
+        if sensitive:
+            claims.append(
+                {
+                    "category": "rutas_expuestas",
+                    "claim": "Rutas potencialmente sensibles en archivo histórico (indicio)",
+                    "value": f"{len(sensitive)} URL(s); {', '.join(sensitive[:10])[:600]}",
+                    "confidence": "low",
+                }
+            )
+    return {
+        "url": url,
+        "query": identifier,
+        "payload": data,
+        "http_status": status,
+        "claims": claims,
+    }
+
+
+COLLECTORS: dict[str, Callable[[str, int], dict]] = {
     "rdap": collect_rdap,
     "ripestat": collect_ripestat,
     "shodan-internetdb": collect_shodan_internetdb,
     "reverse-dns": collect_reverse_dns,
     "crt-sh": collect_crt_sh,
+    "wayback": collect_wayback,
 }
+
+# Descripción legible para `--dry-run`; única fuente de verdad de las consultas planificadas.
+PLANNED_REQUESTS: dict[str, Callable[[str], str]] = {
+    "rdap": lambda i: f"rdap: https://rdap.org/ip/{quote(i)}",
+    "ripestat": lambda i: (
+        f"ripestat: https://stat.ripe.net/data/prefix-overview/data.json?resource={quote(i)}"
+    ),
+    "shodan-internetdb": lambda i: f"shodan-internetdb: https://internetdb.shodan.io/{quote(i)}",
+    "reverse-dns": lambda i: f"reverse-dns: PTR de {i}",
+    "crt-sh": lambda i: f"crt-sh: https://crt.sh/?q=%25.{quote(i)}&output=json",
+    "wayback": lambda i: f"wayback: https://web.archive.org/cdx/search/cdx?url={quote(i)}",
+}
+
+
+def _serialize_payload(payload: object, max_bytes: int) -> str:
+    """Serializa el payload crudo respetando ``max_bytes`` (si excede, guarda resumen)."""
+    text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True)
+    raw = text.encode("utf-8")
+    if max_bytes <= 0 or len(raw) <= max_bytes:
+        return text
+    preview_limit = min(2048, max(0, max_bytes // 2))
+    wrapper = {
+        "truncated": True,
+        "original_bytes": len(raw),
+        "original_sha256": sha256_bytes(raw),
+        "note": "Payload original excede --max-raw-bytes; consultar la fuente para el completo.",
+        "preview": text[:preview_limit],
+    }
+    return json.dumps(wrapper, ensure_ascii=False, indent=2, sort_keys=True)
+
+
+def _safe_collect(
+    name: str, identifier: str, timeout: int
+) -> tuple[dict | None, Exception | None]:
+    """Ejecuta un colector capturando errores esperables (para uso secuencial o en pool)."""
+    try:
+        return COLLECTORS[name](identifier, timeout), None
+    except (requests.RequestException, ValueError) as exc:
+        return None, exc
 
 
 def main() -> None:
@@ -244,8 +350,26 @@ def main() -> None:
     parser.add_argument("--out-root", default=str(REPO_ROOT / "evidence"))
     parser.add_argument("--timeout", type=int, default=15)
     parser.add_argument("--delay", type=float, default=1.0, help="Pausa entre consultas (segundos)")
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Consultas concurrentes (con >1 ignora --delay); por defecto 1",
+    )
+    parser.add_argument(
+        "--max-raw-bytes",
+        type=int,
+        default=DEFAULT_MAX_RAW_BYTES,
+        help="Tope de tamaño del JSON crudo guardado (por defecto 512 KiB)",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Mostrar consultas sin ejecutarlas")
+    parser.add_argument(
+        "--compact", action="store_true", help="JSON compacto en una línea (menos tokens)"
+    )
     args = parser.parse_args()
+
+    if args.workers < 1:
+        raise SystemExit("[ERROR] --workers debe ser >= 1")
 
     source_names = [s.strip() for s in args.sources.split(",") if s.strip()]
     unknown = [s for s in source_names if s not in COLLECTORS]
@@ -271,6 +395,8 @@ def main() -> None:
         is_ip = True
     except ValueError:
         is_ip = False
+        # Normaliza activos webapp/URL al hostname para consultar fuentes pasivas.
+        identifier = extract_host(identifier) or identifier
 
     selected = list(source_names)
     if not is_ip:
@@ -278,30 +404,18 @@ def main() -> None:
         if "crt-sh" not in selected:
             selected.append("crt-sh")
     else:
-        selected = [s for s in selected if s != "crt-sh"]
+        selected = [s for s in selected if s not in ("crt-sh", "wayback")]
 
     if args.dry_run:
-        planned = []
-        for name in selected:
-            if name == "rdap":
-                planned.append(f"rdap: https://rdap.org/ip/{identifier}")
-            elif name == "ripestat":
-                planned.append(
-                    f"ripestat: https://stat.ripe.net/data/prefix-overview/data.json?resource={identifier}"
-                )
-            elif name == "shodan-internetdb":
-                planned.append(f"shodan-internetdb: https://internetdb.shodan.io/{identifier}")
-            elif name == "reverse-dns":
-                planned.append(f"reverse-dns: PTR de {identifier}")
-            elif name == "crt-sh":
-                planned.append(f"crt-sh: https://crt.sh/?q=%25.{identifier}&output=json")
+        planned = [PLANNED_REQUESTS[name](identifier) for name in selected]
         emit_json(
             {
                 "dry_run": True,
                 "engagement": eng["code"],
                 "asset": identifier,
                 "planned_requests": planned,
-            }
+            },
+            compact=args.compact or None,
         )
         print("[DRY-RUN] No se realizaron consultas ni escrituras.")
         return
@@ -309,19 +423,30 @@ def main() -> None:
     out_dir = Path(args.out_root) / eng["code"] / "osint"
     out_dir.mkdir(parents=True, exist_ok=True)
     results = []
-    conn = connect_db(args.db, readonly=False)
-    try:
+
+    # Fase 1: consultas (secuenciales con pausa, o en paralelo con --workers).
+    outcomes: list[tuple[dict | None, Exception | None]] = []
+    if args.workers > 1:
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            outcomes = list(
+                pool.map(lambda name: _safe_collect(name, identifier, args.timeout), selected)
+            )
+    else:
         for idx, name in enumerate(selected):
             if idx > 0 and args.delay > 0:
                 time.sleep(args.delay)
+            outcomes.append(_safe_collect(name, identifier, args.timeout))
+
+    # Fase 2: persistencia secuencial (SQLite y disco) preservando el orden de fuentes.
+    conn = connect_db(args.db, readonly=False)
+    try:
+        for name, (outcome, exc) in zip(selected, outcomes, strict=True):
             ts = utc_now()
             retrieved_at = iso_utc(ts)
-            collector = COLLECTORS[name]
-            try:
-                outcome = collector(identifier, args.timeout)
-            except (requests.RequestException, ValueError) as exc:
+            if exc is not None or outcome is None:
                 source_url = getattr(exc, "request", None)
                 source_url = getattr(source_url, "url", None)
+                exc_name = exc.__class__.__name__ if exc is not None else "UnknownError"
                 conn.execute(
                     """
                     INSERT INTO osint_sources (
@@ -336,18 +461,18 @@ def main() -> None:
                         source_url,
                         identifier,
                         retrieved_at,
-                        f"error: {exc.__class__.__name__}",
+                        f"error: {exc_name}",
                     ),
                 )
                 conn.commit()
-                results.append({"source": name, "status": "error", "error": exc.__class__.__name__})
+                results.append({"source": name, "status": "error", "error": exc_name})
                 continue
 
             raw_ts = ts.strftime("%Y%m%dT%H%M%SZ")
             raw_path = (
                 out_dir / f"{name}_{identifier.replace('/', '_').replace(':', '_')}_{raw_ts}.json"
             )
-            raw_text = json.dumps(outcome["payload"], ensure_ascii=False, indent=2, sort_keys=True)
+            raw_text = _serialize_payload(outcome["payload"], args.max_raw_bytes)
             write_private(raw_path, raw_text)
             raw_sha = sha256_file(raw_path)
             try:
@@ -401,6 +526,7 @@ def main() -> None:
                     "raw_file_path": rel_raw,
                     "raw_sha256": raw_sha,
                     "claims": len(outcome.get("claims", [])),
+                    "truncated": raw_text.lstrip().find('"truncated": true') != -1,
                 }
             )
 
@@ -420,7 +546,7 @@ def main() -> None:
     finally:
         conn.close()
 
-    emit_json({"asset": identifier, "results": results})
+    emit_json({"asset": identifier, "results": results}, compact=args.compact or None)
     failed = [r for r in results if r["status"] != "ok"]
     if failed:
         print(

@@ -34,6 +34,9 @@ transversales (HITL, alcance, secretos y trazabilidad) aplican en todas.*
 # 1) Verificar que el objetivo está en assets (exit 0 = permitido, 2 = fuera de alcance)
 python3 scripts/check_scope.py --code ENG-2026-002 --target 209.13.97.59
 
+# 1b) Verificar un lote de objetivos reutilizando una sola lectura de la BD
+python3 scripts/check_scope.py --code ENG-2026-002 --targets-file objetivos.txt --compact
+
 # 2) Registrar autorización explícita del Operador (vigencia máx. 72 h)
 python3 scripts/authorize.py --code ENG-2026-002 --target 209.13.97.59 \
   --classes L1,L2 --tools nmap,curl \
@@ -53,17 +56,24 @@ Sin autorización vigente y activo en `assets`, `run_evidence.py` deniega (exit 
 ![OSINT pasivo: fuentes de terceros, colector, procedencia y frontera de confianza](assets/diagrams/osint-flow.svg)
 
 *Las consultas van a fuentes de terceros (RDAP, RIPEstat, Shodan InternetDB,
-Reverse DNS, crt.sh); el objetivo no recibe tráfico. Cada dato crudo se sella y
-las afirmaciones quedan como `verified = 0` hasta validación activa.*
+Reverse DNS, crt.sh, Wayback CDX); el objetivo no recibe tráfico. Cada dato crudo
+se sella y las afirmaciones quedan como `verified = 0` hasta validación activa.*
 
 ```bash
 python3 scripts/osint_collect.py --code ENG-2026-002 --asset-id 3 --dry-run
 python3 scripts/osint_collect.py --code ENG-2026-002 --asset-id 3 \
-  --sources rdap,ripestat,shodan-internetdb,reverse-dns
+  --sources rdap,ripestat,shodan-internetdb,reverse-dns,wayback --workers 3 --compact
 python3 scripts/generate_osint_report.py --code ENG-2026-002 --asset-id 3 [--register]
 ```
 
-- Fuentes soportadas: `rdap`, `ripestat`, `shodan-internetdb`, `reverse-dns`, `crt-sh` (solo dominios).
+- Fuentes soportadas: `rdap`, `ripestat`, `shodan-internetdb`, `reverse-dns`,
+  `crt-sh` y `wayback` (estas dos últimas solo dominios).
+- `--workers N` consulta fuentes en paralelo (con `N > 1` ignora `--delay`);
+  `--max-raw-bytes` limita el JSON crudo guardado (512 KiB por defecto y guarda
+  resumen con SHA-256 del original si se excede); `--compact` reduce tokens de salida.
+- `wayback` extrae URLs históricas y marca rutas potencialmente sensibles
+  (`admin`, `login`, `backup`, `.env`, `vpn`, ...) como indicio de baja confianza
+  para priorizar ingeniería social pasiva.
 - Las consultas sí generan tráfico saliente hacia servicios de terceros (nunca
   al objetivo); por eso son pasivas y no requieren autorización `AUTH-...` de
   actividad activa, aunque el activo debe existir en `assets` del engagement.
@@ -126,7 +136,11 @@ python3 scripts/generate_report.py --code ENG-2026-002 --version 1.0
 python3 scripts/generate_report.py --code ENG-2026-002 --asset-id 3 \
   --version 1.1 --summary-file resumen.md --limitations-file limitaciones.md --register
 
-# Validación pre-entrega (secciones §1–§9, CVSS, CVE, secretos, rutas internas)
+# Exportación adicional a HTML autónomo (solo requiere `markdown`)
+python3 scripts/generate_report.py --code ENG-2026-002 --version 1.0 --html --register
+
+# Validación pre-entrega (secciones §1–§9, CVSS, CVE, secretos, rutas internas,
+# coherencia de conteos de severidad §1 vs matriz §3)
 python3 scripts/validate_report.py --file reports/reporte_XXXX.md \
   --db db/redteam.db --code ENG-2026-002
 ```

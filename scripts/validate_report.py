@@ -49,6 +49,56 @@ UNRESOLVED_TEMPLATE = re.compile(r"(\{\{|\{%|\}\})")
 CVSS_PAIR_RE = re.compile(r"CVSS[^:\n]*:\*\*\s*([0-9]+(?:\.[0-9]+)?)\s*\(`(CVSS:3\.1/[^`]+)`\)")
 CVE_RE = re.compile(r"\bCVE-\d{4}-\d{4,}\b")
 FINDING_CODE_RE = re.compile(r"\bFND-[A-Z0-9-]+\b")
+SEVERITY_SUMMARY_PATTERNS = {
+    "Critical": re.compile(r"\|\s*\*\*Cr[íi]tica[^|]*\|\s*(\d+)\s*\|", re.IGNORECASE),
+    "High": re.compile(r"\|\s*\*\*Alta[^|]*\|\s*(\d+)\s*\|", re.IGNORECASE),
+    "Medium": re.compile(r"\|\s*\*\*Media[^|]*\|\s*(\d+)\s*\|", re.IGNORECASE),
+    "Low": re.compile(r"\|\s*\*\*Baja[^|]*\|\s*(\d+)\s*\|", re.IGNORECASE),
+    "Info": re.compile(r"\|\s*\*\*Informativa[^|]*\|\s*(\d+)\s*\|", re.IGNORECASE),
+}
+MATRIX_SEVERITY_RE = re.compile(r"\|\s*\*\*(Critical|High|Medium|Low|Info)\*\*\s*\|")
+TOTAL_FINDINGS_RE = re.compile(r"Total de Hallazgos:\*\*\s*(\d+)")
+
+
+def _check_severity_consistency(
+    text: str, errors: list[str]
+) -> tuple[dict[str, int], dict[str, int]]:
+    """Cruza la tabla de severidades de §1 con la matriz de §3 y el total declarado."""
+    summary_block = re.search(
+        r"^## 1\. Resumen Ejecutivo(.*?)(?=^## )", text, flags=re.MULTILINE | re.DOTALL
+    )
+    matrix_block = re.search(
+        r"^## 3\. Matriz Resumen de Hallazgos(.*?)(?=^## )", text, flags=re.MULTILINE | re.DOTALL
+    )
+    summary_counts: dict[str, int] = {}
+    matrix_counts = {sev: 0 for sev in SEVERITY_SUMMARY_PATTERNS}
+    if summary_block:
+        for sev, pattern in SEVERITY_SUMMARY_PATTERNS.items():
+            match = pattern.search(summary_block.group(1))
+            if match:
+                summary_counts[sev] = int(match.group(1))
+    if matrix_block:
+        for sev in MATRIX_SEVERITY_RE.findall(matrix_block.group(1)):
+            matrix_counts[sev] = matrix_counts.get(sev, 0) + 1
+
+    if summary_counts and matrix_block:
+        for sev, declared in summary_counts.items():
+            computed = matrix_counts.get(sev, 0)
+            if declared != computed:
+                errors.append(
+                    f"Conteo de severidad incoherente ({sev}): §1 declara {declared} vs "
+                    f"{computed} fila(s) en la matriz §3."
+                )
+        total_match = TOTAL_FINDINGS_RE.search(summary_block.group(1) if summary_block else "")
+        if total_match:
+            declared_total = int(total_match.group(1))
+            matrix_total = sum(matrix_counts.values())
+            if declared_total != matrix_total:
+                errors.append(
+                    f"Total de hallazgos incoherente: §1 declara {declared_total} vs "
+                    f"{matrix_total} fila(s) en la matriz §3."
+                )
+    return summary_counts, matrix_counts
 
 
 def validate(
@@ -93,6 +143,12 @@ def validate(
 
     if "Sin archivos adjuntos." in text:
         warnings.append("Hay hallazgos sin evidencias adjuntas ('Sin archivos adjuntos.').")
+
+    summary_counts, matrix_counts = _check_severity_consistency(text, errors)
+    if not summary_counts:
+        warnings.append(
+            "No se detectó la tabla de severidades de §1 (no se cruzó con la matriz §3)."
+        )
 
     cves = sorted(set(CVE_RE.findall(text)))
     finding_codes = sorted(set(FINDING_CODE_RE.findall(text)))
@@ -151,6 +207,8 @@ def validate(
         "cvss_pairs_checked": cvss_checked,
         "cves_referenced": cves,
         "findings_referenced": finding_codes,
+        "severity_counts_summary": summary_counts,
+        "severity_counts_matrix": matrix_counts,
     }
 
 
@@ -163,6 +221,9 @@ def main() -> None:
         "--strict", action="store_true", help="Convertir advertencias de CVE en errores"
     )
     parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--compact", action="store_true", help="JSON compacto en una línea (menos tokens)"
+    )
     args = parser.parse_args()
 
     path = Path(args.file)
@@ -171,7 +232,7 @@ def main() -> None:
 
     result = validate(path, args.db, args.code, args.strict)
     if args.json:
-        emit_json(result)
+        emit_json(result, compact=args.compact or None)
     else:
         for err in result["errors"]:
             print(f"[ERROR] {err}")

@@ -116,6 +116,27 @@ class TestCheckScopeCli(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(out, "")
 
+    def test_batch_file_and_compact_output(self):
+        targets = self.tmp / "targets.txt"
+        targets.write_text("# comentario\n10.0.0.5\n10.9.9.9\n", encoding="utf-8")
+        code, out, _ = run_cli(
+            check_scope_cli.main,
+            [
+                "--code",
+                "ENG-T",
+                "--targets-file",
+                str(targets),
+                "--db",
+                str(self.db),
+                "--compact",
+            ],
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(len(out.strip().splitlines()), 1)
+        payload = json.loads(out)
+        self.assertFalse(payload["all_allowed"])
+        self.assertEqual([r["allowed"] for r in payload["results"]], [True, False])
+
     def test_unknown_engagement_and_missing_db_return_three(self):
         code, _, err = run_cli(
             check_scope_cli.main,
@@ -182,6 +203,35 @@ class TestGenerateReport(unittest.TestCase):
         self.assertEqual(versions[0][2], hashlib.sha256(md_path.read_bytes()).hexdigest())
         self.assertEqual(versions[0][3], "scripts/generate_report.py")
         self.assertEqual(log, ("report-engineer", 1))
+
+    def test_generate_html_export_and_register(self):
+        code, out, err = run_cli(
+            report.main,
+            [
+                "--code",
+                "ENG-2026-001",
+                "--db",
+                str(self.db),
+                "--out-dir",
+                str(self.out),
+                "--no-pdf",
+                "--html",
+                "--register",
+            ],
+        )
+        self.assertEqual(code, 0, err)
+        self.assertIn("HTML generado", out)
+        html_files = list(self.out.glob("reporte_ENG-2026-001_*_v1.0.html"))
+        self.assertEqual(len(html_files), 1)
+        content = html_files[0].read_text(encoding="utf-8")
+        self.assertIn("<!DOCTYPE html>", content)
+        self.assertIn("<style>", content)
+        self.assertIn("Resumen Ejecutivo", content)
+        sidecar = self.out / f"{html_files[0].name}.sha256"
+        self.assertTrue(sidecar.is_file())
+        with sqlite3.connect(self.db) as conn:
+            formats = {r[0] for r in conn.execute("SELECT report_format FROM report_versions")}
+        self.assertEqual(formats, {"md", "html"})
 
     def test_asset_filter_summary_and_limitations_files(self):
         summary = self.tmp / "summary.md"
