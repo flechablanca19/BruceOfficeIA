@@ -3,6 +3,18 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [v1.4.1]
+
+### Cambiado
+- **Build de Pixel Office optimizado:** code-splitting con `manualChunks` en `client/vite.config.ts` (`pixi` 617 kB / `react` 134 kB / `index` 60 kB) y `chunkSizeWarningLimit` ajustado; overlay `pixel-office-theme/dist` reconstruido.
+- **Browserslist actualizado:** `npx update-browserslist-db@latest` (caniuse-lite al día).
+- `INSTALLER_VERSION` actualizado a `1.3.1`.
+
+### Pruebas
+- `npm run build:client` sin advertencias de tamaño de chunk.
+- `npx tsc --noEmit -p client/tsconfig.json` → OK.
+- `bash scripts/quality.sh --no-lint` → tests + secret_scan + bridge OK.
+
 ## [v1.4.0]
 
 ### Cambiado
