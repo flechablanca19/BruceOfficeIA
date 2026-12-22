@@ -3,7 +3,7 @@ description: "Gestiona servidores, redes, contenedores Docker, servicios en segu
 mode: subagent
 model: openrouter/openrouter/free
 steps: 100
-color: "#F97316"
+color: "#00F0FF"
 permissions:
   - action: subagent
     resource: "*"

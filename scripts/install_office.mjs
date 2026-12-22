@@ -20,7 +20,7 @@ import readline from "node:readline";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-export const INSTALLER_VERSION = "1.0.0";
+export const INSTALLER_VERSION = "1.1.0";
 export const DEFAULT_OPENCODE_CONFIG_SCHEMA = "https://opencode.ai/config.json";
 export const DEFAULT_AGENT = "admin-general";
 export const DEFAULT_MODEL = "openrouter/openrouter/free";
@@ -850,6 +850,7 @@ export function installPixelOfficeApp({
   pluginPath,
   port,
   forceDeps = false,
+  themeDir = null,
 }) {
   const required = [
     path.join(pkgDir, "plugin", "pixel-office.js"),
@@ -873,10 +874,17 @@ export function installPixelOfficeApp({
     recursive: true,
     force: true,
   });
-  fs.cpSync(path.join(pkgDir, "client", "dist"), path.join(appDir, "client", "dist"), {
+  const destDist = path.join(appDir, "client", "dist");
+  fs.rmSync(destDist, { recursive: true, force: true });
+  fs.cpSync(path.join(pkgDir, "client", "dist"), destDist, {
     recursive: true,
     force: true,
   });
+  let themeApplied = false;
+  if (themeDir && fs.existsSync(path.join(themeDir, "index.html"))) {
+    fs.cpSync(themeDir, destDist, { recursive: true, force: true });
+    themeApplied = true;
+  }
   atomicWriteFile(
     path.join(appDir, "package.json"),
     fs.readFileSync(path.join(pkgDir, "package.json")),
@@ -913,6 +921,7 @@ export function installPixelOfficeApp({
     version: pkg.version || "unknown",
     installedDeps: needsDeps,
     tsxCli,
+    themeApplied,
   };
 }
 
@@ -1619,9 +1628,15 @@ async function runInstall({ options, paths }) {
       pluginPath: paths.pixelPluginPath,
       port,
       forceDeps: options.forcePixel,
+      themeDir: path.join(repoDir, "pixel-office-theme", "dist"),
     });
     console.log(`[OK] Pixel Office instalado (OpenCode-only): plugin ${paths.pixelPluginPath}`);
     console.log(`     App: ${paths.pixelAppDir}`);
+    if (pixelResult.themeApplied) {
+      console.log("     Tema: Cyberpunk 2077 (Night City) aplicado");
+    } else {
+      console.log("     Tema: Cyberpunk 2077 no encontrado; se usa el tema base del paquete");
+    }
     if (!options.noStart) {
       pixelStart = await startPixelOffice({
         appDir: paths.pixelAppDir,

@@ -3,7 +3,7 @@ description: "Único punto de contacto con el operador humano. Planifica operaci
 mode: primary
 model: openrouter/openrouter/free
 steps: 120
-color: "#8B5CF6"
+color: "#FCEE0A"
 permissions:
   - action: subagent
     resource: "*"

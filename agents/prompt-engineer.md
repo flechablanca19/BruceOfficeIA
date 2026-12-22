@@ -3,7 +3,7 @@ description: "Diseña, audita y mejora los system prompts, plantillas y flujos d
 mode: subagent
 model: openrouter/openrouter/free
 steps: 100
-color: "#6366F1"
+color: "#FF5CC8"
 permissions:
   - action: subagent
     resource: "*"

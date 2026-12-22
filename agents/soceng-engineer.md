@@ -3,7 +3,7 @@ description: "Realiza inteligencia de fuentes abiertas (OSINT), analiza superfic
 mode: subagent
 model: openrouter/openrouter/free
 steps: 100
-color: "#84CC16"
+color: "#A8FF3E"
 permissions:
   - action: subagent
     resource: "*"

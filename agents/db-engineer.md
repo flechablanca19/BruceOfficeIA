@@ -3,7 +3,7 @@ description: "Administra el esquema SQLite del proyecto, garantiza integridad re
 mode: subagent
 model: openrouter/openrouter/free
 steps: 100
-color: "#06B6D4"
+color: "#00E5A0"
 permissions:
   - action: subagent
     resource: "*"

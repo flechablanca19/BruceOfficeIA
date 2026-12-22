@@ -3,7 +3,7 @@ description: "Construye scripts en Python/Bash/Go, parsers de herramientas de se
 mode: subagent
 model: openrouter/openrouter/free
 steps: 100
-color: "#3B82F6"
+color: "#2A7FFF"
 permissions:
   - action: subagent
     resource: "*"

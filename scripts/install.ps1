@@ -145,7 +145,20 @@ if (Test-Path $pixelPkg) {
     Copy-Item -Path (Join-Path $pixelPkg "server\*") -Destination $appDir -Recurse -Force
   }
   if (Test-Path (Join-Path $pixelPkg "client\dist")) {
-    Copy-Item -Path (Join-Path $pixelPkg "client\dist") -Destination (Join-Path $appDir "client\dist") -Recurse -Force
+    $distDst = Join-Path $appDir "client\dist"
+    if (Test-Path $distDst) { Remove-Item -Recurse -Force $distDst }
+    New-Item -ItemType Directory -Path $distDst -Force | Out-Null
+    Copy-Item -Path (Join-Path $pixelPkg "client\dist\*") -Destination $distDst -Recurse -Force
+  }
+  # Tema Cyberpunk 2077 (overlay versionado en el repositorio)
+  $themeDir = Join-Path (Split-Path -Parent $PSScriptRoot) "pixel-office-theme\dist"
+  if (Test-Path (Join-Path $themeDir "index.html")) {
+    $distDst = Join-Path $appDir "client\dist"
+    New-Item -ItemType Directory -Path $distDst -Force | Out-Null
+    Copy-Item -Path (Join-Path $themeDir "*") -Destination $distDst -Recurse -Force
+    Write-Host "[OK] Tema Cyberpunk 2077 aplicado a Pixel Office"
+  } else {
+    Write-Host "[WARN] No se encontró $themeDir; se usa el tema base del paquete."
   }
   # Configurar puerto
   $portFile = Join-Path $appDir "config.json"

@@ -3,7 +3,7 @@ description: "Redacta informes ejecutivos y técnicos de alto nivel, calcula mé
 mode: subagent
 model: openrouter/openrouter/free
 steps: 100
-color: "#A855F7"
+color: "#B026FF"
 permissions:
   - action: subagent
     resource: "*"

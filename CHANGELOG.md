@@ -3,6 +3,27 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [v1.2.0]
+
+### Añadido
+- **Tema Cyberpunk 2077 (Night City):** paleta nocturna con amarillo señal `#FCEE0A`, cian `#00F0FF`, magenta `#FF2A6D` y violeta `#B026FF` en la UI de Pixel Office, HUD de la escena, carteles de zona, burbujas y fondo `office.png` recoloreado.
+- **Identidad visual por agente:** color neón estable por rol en `displayLabels.ts` (`AGENT_COLORS`), aplicado al tinte del sprite, chip de etiqueta y perfil; colores sincronizados en el front-matter `color` de los 9 `agents/*.md`.
+- **Overlay versionado:** `pixel-office-theme/dist/` con el cliente temático y `pixel-office-theme/tools/recolor_office.py` reproducible; los instaladores `install_office.mjs`, `install.sh` e `install.ps1` lo aplican tras instalar el paquete npm.
+- **Textos profesionales:** título `BRUCE OFFICE // NIGHT CITY`, transmisión del Director y estados de enlace en español.
+
+### Cambiado
+- `INSTALLER_VERSION` actualizado a `1.1.0`.
+- `installPixelOfficeApp()` acepta `themeDir`, limpia el `client/dist` previo y reporta `themeApplied`.
+- Estilos retro rojo/cian reemplazados por estética Night City con rejilla, scanlines y brillos neón.
+
+### Solucionado
+- `scripts/install.sh`: comilla sin cerrar en la detección de la API key (`grep` de `apiKey`) que rompía `bash -n` e impedía ejecutar el bootstrap.
+
+### Pruebas
+- `npm run build:client` → build Vite OK.
+- `node --check scripts/install_office.mjs` → sintaxis OK.
+- `bash scripts/quality.sh --no-lint` → tests + secret_scan + bridge OK.
+
 ## [v1.1.1]
 
 ### Añadido

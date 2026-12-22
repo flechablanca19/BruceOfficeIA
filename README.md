@@ -65,6 +65,7 @@ con el Operador y delega según especialidad. Reglas completas en
 - `agents/` — definiciones de los 9 agentes del equipo ([`docs/AGENTS.md`](docs/AGENTS.md)).
 - `bridge/` — puente OpenWebUI ↔ OpenCode ([`bridge/README.md`](bridge/README.md)).
 - `config/` — configuración local (layout Pixel Office; secretos ignorados).
+- `pixel-office-theme/` — overlay del tema Cyberpunk 2077 (Night City) y utilidad de recoloreado; los instaladores lo aplican sobre Pixel Office.
 - `db/` — `schema.sql` (esquema v2) y `redteam.db` local (ignorada por git).
 - `docs/` — documentación técnica y operativa.
 - `scripts/` — gates, evidencia, parsers, informes y utilidades; `scripts/archive/`

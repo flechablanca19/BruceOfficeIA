@@ -3,7 +3,7 @@ description: "Evalúa arquitectura defensiva/ofensiva, analiza riesgos, define h
 mode: subagent
 model: openrouter/openrouter/free
 steps: 100
-color: "#EF4444"
+color: "#FF2A6D"
 permissions:
   - action: subagent
     resource: "*"

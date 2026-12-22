@@ -81,7 +81,7 @@ else
   # Preguntar si no hay key existente
   CONFIG_PATH="$HOME/.config/opencode/opencode.json"
   if [[ -f "$CONFIG_PATH" ]]; then
-    EXISTING_KEY=$(grep -oP 'apiKey.*?["\']' "$CONFIG_PATH" | head -1 || echo "")
+    EXISTING_KEY=$(grep -oP "apiKey.*?[\"']" "$CONFIG_PATH" | head -1 || echo "")
     if [[ -n "$EXISTING_KEY" ]]; then
       echo "[OK] API key de OpenRouter ya configurada (oculta)."
     else
@@ -187,7 +187,18 @@ if [[ -d "$PIXEL_PKG" ]]; then
     cp -r "$PIXEL_PKG/server"/* "$APP_DIR/" 2>/dev/null || true
   fi
   if [[ -d "$PIXEL_PKG/client/dist" ]]; then
-    cp -r "$PIXEL_PKG/client/dist" "$APP_DIR/client/dist" 2>/dev/null || true
+    rm -rf "$APP_DIR/client/dist"
+    mkdir -p "$APP_DIR/client/dist"
+    cp -r "$PIXEL_PKG/client/dist"/. "$APP_DIR/client/dist"/ 2>/dev/null || true
+  fi
+  # Tema Cyberpunk 2077 (overlay versionado en el repositorio)
+  THEME_DIR="$REPO_ROOT/pixel-office-theme/dist"
+  if [[ -f "$THEME_DIR/index.html" ]]; then
+    mkdir -p "$APP_DIR/client/dist"
+    cp -r "$THEME_DIR"/. "$APP_DIR/client/dist"/
+    echo "[OK] Tema Cyberpunk 2077 aplicado a Pixel Office"
+  else
+    echo "[WARN] No se encontró $THEME_DIR; se usa el tema base del paquete."
   fi
   # Configurar puerto
   PORT_FILE="$APP_DIR/config.json"
