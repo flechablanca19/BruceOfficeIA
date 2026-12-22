@@ -5,6 +5,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [v1.4.1]
 
+### Añadido
+- **Regla de datos no confiables en los 13 agentes:** añadida explícitamente a `database-engineer`, `development-engineer`, `reporting-engineer`, `security-engineer`, `social-engineering-specialist` y `systems-engineer` tras validación con `prompt-engineer`; documentada como regla crítica 5 en `docs/AGENTS.md`.
+
 ### Cambiado
 - **Build de Pixel Office optimizado:** code-splitting con `manualChunks` en `client/vite.config.ts` (`pixi` 617 kB / `react` 134 kB / `index` 60 kB) y `chunkSizeWarningLimit` ajustado; overlay `pixel-office-theme/dist` reconstruido.
 - **Browserslist actualizado:** `npx update-browserslist-db@latest` (caniuse-lite al día).
