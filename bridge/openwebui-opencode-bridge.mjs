@@ -558,9 +558,10 @@ function start() {
 }
 
 function isMainModule() {
+  const entry = process.env.pm_exec_path || process.argv[1];
   return (
-    Boolean(process.argv[1]) &&
-    path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+    Boolean(entry) &&
+    path.resolve(entry) === fileURLToPath(import.meta.url)
   );
 }
 

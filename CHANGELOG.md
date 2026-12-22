@@ -9,6 +9,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Nombres visibles de los agentes en inglés profesional:** las etiquetas de Pixel Office (`displayLabels.ts`), las señales de zona (`PixiScene.tsx`), los nombres de estaciones y zonas de `config/pixel-office-layout.json`, las descripciones y el nombre de rol en `agents/*.md`, la tabla de `docs/AGENTS.md` y el organigrama (`docs/assets/diagrams/agent-team.svg/.png`) usan ahora nombres como `Operations Director`, `Systems Engineer`, `Security Engineer`, `Penetration Tester`, `Database Engineer`, `Development Engineer`, `Social Engineering Specialist`, `Reporting Engineer`, `Prompt Engineer`, `Forensic Engineer`, `Incident Response Engineer`, `Cloud Engineer` y `Malware Analyst`.
 - **UI de Pixel Office en inglés:** paneles, estados, leyenda de zonas y textos de cabecera traducidos para coherencia con los nombres de los agentes.
 - Los IDs de agente y los alias de compatibilidad se mantienen sin cambios.
+- **Bridge compatible con PM2 7:** `isMainModule()` en `bridge/openwebui-opencode-bridge.mjs` usa `pm_exec_path` para detectar el arranque vía PM2 fork mode y volver a exponer `/health` y `/v1/models`.
 - `INSTALLER_VERSION` actualizado a `1.3.2`.
 
 ### Pruebas
