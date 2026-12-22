@@ -14,7 +14,7 @@ OUT = Path(__file__).resolve().parent.parent / "diagrams"
 def agent_team() -> str:
     w, h = 1600, 1080
     s = [doc(w, h, "EQUIPO · ORQUESTACIÓN", "13 agentes, un único interlocutor con el Operador",
-             "admin-general planifica, delega por especialidad y consolida resultados; cada especialista declara herramientas mínimas.",
+             "operations-director planifica, delega por especialidad y consolida resultados; cada especialista declara herramientas mínimas.",
              "DIAGRAMA · AGENTS", "docs/assets/diagrams/agent-team.svg")]
     # Operator
     s.append(panel(620, 136, 360, 64, fill="#FFFFFF", stroke="#FECACA", rx=14, shadow=True))
@@ -23,11 +23,11 @@ def agent_team() -> str:
     s.append(t(688, 179, "objetivo · aprobación explícita · HITL", size=10.5, fill=MUTED))
     s.append(t(966, 166, "HITL", size=10.5, weight=800, fill=COLORS["red"], anchor="end", ls=1.2))
     s.append(arrow(800, 202, 800, 222, "red", double=True))
-    # admin-general
+    # operations-director
     s.append(panel(460, 226, 680, 152, fill="#FFFFFF", stroke="#DDD6FE", rx=16, shadow=True))
     s.append(f'<rect x="460" y="226" width="6" height="152" rx="3" fill="{COLORS["violet"]}"/>')
-    s.append(tile(482, 244, 46, "AG", COLORS["violet"], font_size=16))
-    s.append(t(542, 264, "admin-general", size=19, weight=900, mono=True))
+    s.append(tile(482, 244, 46, "OD", COLORS["violet"], font_size=16))
+    s.append(t(542, 264, "operations-director", size=19, weight=900, mono=True))
     s.append(t(542, 286, "Administrador General y Orquestador Red Team", size=12, fill=MUTED))
     s.append(t(542, 316, "Analiza · planifica · delega · consolida · único canal con el Operador",
                size=10.8, fill=FAINT))
@@ -47,25 +47,25 @@ def agent_team() -> str:
     s.append(t(1554, 408, "delega según especialidad", size=10, fill=COLORS["violet"], weight=700,
                anchor="end"))
     agents = [
-        ("sys-engineer", "SYS", "orange", "Ingeniero en Sistemas e Infraestructura",
+        ("systems-engineer", "SYS", "orange", "Ingeniero en Sistemas e Infraestructura",
          "Linux/Windows · redes · Docker", "servicios en segundo plano · SSH",
          ["shell-exec", "file-read", "file-write"]),
-        ("sec-engineer", "SEC", "red", "Ingeniero en Ciberseguridad y Arquitectura",
+        ("security-engineer", "SEC", "red", "Ingeniero en Ciberseguridad y Arquitectura",
          "Análisis de riesgos · hardening", "OWASP · NIST · CIS · ISO 27001",
          ["file-read", "file-write"]),
-        ("pentester", "PT", "orange", "Ingeniero Pentester (Operaciones Ofensivas)",
+        ("penetration-tester", "PT", "orange", "Ingeniero Pentester (Operaciones Ofensivas)",
          "Reconocimiento · enumeración · validación", "acción activa vía MCP Kali",
          ["kali-mcp", "file-read", "file-write"]),
-        ("db-engineer", "DB", "cyan", "Ingeniero en Bases de Datos",
+        ("database-engineer", "DB", "cyan", "Ingeniero en Bases de Datos",
          "Esquema SQLite · integridad referencial", "consultas de activos, hallazgos y evidencias",
          ["sqlite-query", "file-read", "file-write"]),
-        ("dev-engineer", "DEV", "blue", "Ingeniero en Desarrollo y Automatización",
+        ("development-engineer", "DEV", "blue", "Ingeniero en Desarrollo y Automatización",
          "Python · Bash · Go", "parsers de herramientas y automatización",
          ["shell-exec", "file-read", "file-write"]),
-        ("soceng-engineer", "OSINT", "lime", "Ingeniero en Ingeniería Social y OSINT",
+        ("social-engineering-specialist", "OSINT", "lime", "Ingeniero en Ingeniería Social y OSINT",
          "OSINT pasivo · superficie de exposición", "campañas controladas de concienciación",
          ["file-read", "file-write"]),
-        ("report-engineer", "RPT", "purple", "Ingeniero en Reportes de Ciberseguridad",
+        ("reporting-engineer", "RPT", "purple", "Ingeniero en Reportes de Ciberseguridad",
          "Informes ejecutivos y técnicos", "métricas CVSS · Markdown / PDF / HTML",
          ["file-read", "file-write", "sqlite-query"]),
         ("prompt-engineer", "PRM", "indigo", "Ingeniero en Prompts y Optimización de Agentes",
@@ -103,8 +103,8 @@ def agent_team() -> str:
             s.append(svg)
             tx += tw + 5
         badges = {
-            "pentester": ("AUTH", "red"),
-            "soceng-engineer": ("PASIVO", "lime"),
+            "penetration-tester": ("AUTH", "red"),
+            "social-engineering-specialist": ("PASIVO", "lime"),
             "forensic-engineer": ("EVIDENCIA", "amber"),
             "ir-engineer": ("HITL", "red"),
             "cloud-engineer": ("AUTH", "red"),

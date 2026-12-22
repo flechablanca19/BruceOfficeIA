@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS findings (
     impact TEXT,
     remediation TEXT,
     status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'verified', 'remediated', 'accepted_risk', 'false_positive')),
-    discovered_by TEXT DEFAULT 'pentester',
+    discovered_by TEXT DEFAULT 'penetration-tester',
     cve_ids TEXT,                           -- CSV resumen; detalle en cve_references
     verified_by TEXT,
     verified_at TEXT,

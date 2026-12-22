@@ -1,6 +1,6 @@
 # Puente OpenWebUI ↔ OpenCode
 
-Permite chatear desde **OpenWebUI** con el agente **`admin-general`** de OpenCode,
+Permite chatear desde **OpenWebUI** con el agente **`operations-director`** de OpenCode,
 que a su vez puede usar las herramientas del MCP `kali-linux`.
 
 ## Arquitectura
@@ -8,7 +8,7 @@ que a su vez puede usar las herramientas del MCP `kali-linux`.
 ![Arquitectura del bridge: navegador, OpenWebUI, bridge Node.js, OpenCode y Kali por SSH](../docs/assets/diagrams/bridge-architecture.svg)
 
 *Ruta de una petición y controles del bridge: Bearer API key, allowlist CORS,
-sesiones persistentes en JSON 0600 y traducción al agente `admin-general`.*
+sesiones persistentes en JSON 0600 y traducción al agente `operations-director`.*
 
 OpenWebUI ya estaba configurado con:
 
@@ -24,7 +24,7 @@ El bridge implementa los endpoints que OpenWebUI necesita:
 | Endpoint | Uso |
 |---|---|
 | `GET /health` | Estado del bridge y de OpenCode |
-| `GET /v1/models` | Expone el modelo `admin-general` |
+| `GET /v1/models` | Expone el modelo `operations-director` |
 | `POST /v1/chat/completions` | Chat con y sin streaming |
 
 Cada conversación de OpenWebUI se mapea a una sesión de OpenCode en
@@ -69,7 +69,7 @@ curl -s http://127.0.0.1:5050/v1/models \
 curl -s http://127.0.0.1:5050/v1/chat/completions \
   -H "Authorization: Bearer $BRIDGE_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"model":"admin-general","messages":[{"role":"user","content":"Responde únicamente: OK"}],"stream":false}'
+  -d '{"model":"operations-director","messages":[{"role":"user","content":"Responde únicamente: OK"}],"stream":false}'
 
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8090/
 ```
@@ -82,7 +82,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8090/
 | `BRIDGE_HOST` | `127.0.0.1` | Interfaz de escucha |
 | `BRIDGE_API_KEY` | requerida, ≥32 caracteres, sin default | Debe coincidir con `OPENAI_API_KEY` de OpenWebUI |
 | `BRIDGE_CORS_ORIGINS` | `http://127.0.0.1:8090,http://localhost:8090` | Orígenes CORS permitidos exactos, separados por comas (vacío = ninguno) |
-| `OPENCODE_AGENT` | `admin-general` | Agente que atiende el chat |
+| `OPENCODE_AGENT` | `operations-director` | Agente que atiende el chat |
 | `OPENCODE_MODEL_PROVIDER` | `openrouter` | Proveedor del modelo |
 | `OPENCODE_MODEL_ID` | `z-ai/glm-5.3:free` | Modelo del agente |
 | `OPENCODE_DIRECTORY` | raíz del repositorio (directorio padre de `bridge/`) | Directorio de trabajo |
@@ -101,7 +101,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8090/
   (más de ~60 s) la interfaz puede no refrescar sola: recargar el chat muestra
   la respuesta, que sí quedó guardada.
 - Las tareas de OpenWebUI (título, etiquetas, sugerencias) usan el mismo modelo
-  expuesto, por lo que también pasan por `admin-general`.
+  expuesto, por lo que también pasan por `operations-director`.
 - Si OpenCode devuelve `401 User not found`, la credencial guardada de OpenRouter
   es distinta de la API key válida. Revisar `opencode auth list` y el provider
   `openrouter` de `~/.config/opencode/opencode.json`.

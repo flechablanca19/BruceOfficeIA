@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 process.env.BRIDGE_API_KEY = "test-bridge-key-0123456789abcdef0123456789";
-process.env.OPENCODE_AGENT = "admin-general";
+process.env.OPENCODE_AGENT = "operations-director";
 
 const bridge = await import("../openwebui-opencode-bridge.mjs");
 const KEY = process.env.BRIDGE_API_KEY;
@@ -34,7 +34,7 @@ test("helpers: textOf, estimateTokens, modelName y conversationKey", () => {
   assert.equal(bridge.estimateTokens("12345678"), 2);
   assert.equal(bridge.estimateTokens(""), 1);
   assert.equal(bridge.modelName("otro-modelo"), "otro-modelo");
-  assert.equal(bridge.modelName(undefined), "admin-general");
+  assert.equal(bridge.modelName(undefined), "operations-director");
 
   const messages = [
     { role: "user", content: "primero" },
@@ -94,13 +94,13 @@ test("GET /v1/models expone el agente configurado", async () => {
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.object, "list");
-    assert.equal(body.data[0].id, "admin-general");
+    assert.equal(body.data[0].id, "operations-director");
 
-    const one = await fetch(`${base}/v1/models/admin-general`, {
+    const one = await fetch(`${base}/v1/models/operations-director`, {
       headers: authHeaders(),
     });
     assert.equal(one.status, 200);
-    assert.equal((await one.json()).id, "admin-general");
+    assert.equal((await one.json()).id, "operations-director");
 
     const missing = await fetch(`${base}/v1/models/otro`, {
       headers: authHeaders(),

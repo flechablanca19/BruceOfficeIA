@@ -282,7 +282,7 @@ def main() -> None:
                         engagement_id, asset_id, finding_code, title, severity, cvss_score, cvss_vector,
                         cwe_id, description, poc, impact, remediation, status, discovered_by, cve_ids,
                         verified_by, verified_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pentester', ?, 'pentester+sec-engineer', ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'penetration-tester', ?, 'penetration-tester+security-engineer', ?)
                     """,
                     (
                         eng_id,
@@ -387,7 +387,7 @@ def main() -> None:
             conn.execute(
                 """
                 INSERT INTO agent_logs (engagement_id, agent_name, action_summary, approved_by_user, result)
-                VALUES (?, 'db-engineer', ?, 1, ?)
+                VALUES (?, 'database-engineer', ?, 1, ?)
                 """,
                 (
                     eng_id,

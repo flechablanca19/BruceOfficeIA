@@ -91,7 +91,7 @@ def migrate(db_path: Path, dry_run: bool = False) -> list[str]:
             conn.execute(
                 """
                 INSERT INTO agent_logs (engagement_id, agent_name, action_summary, approved_by_user, result)
-                VALUES (NULL, 'db-engineer', ?, 1, 'ok')
+                VALUES (NULL, 'database-engineer', ?, 1, 'ok')
                 """,
                 (
                     f"[MIGRACION-ESQUEMA {iso_utc()}] Migración aditiva aplicada: {len(actions)} operaciones.",

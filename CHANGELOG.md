@@ -3,6 +3,29 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [v1.4.0]
+
+### Cambiado
+- **Nombres profesionales en inglés para todos los agentes:** se renombran los identificadores abreviados para alinearlos con los roles DFIR/IR/Cloud/Malware.
+  - `admin-general` → `operations-director`
+  - `sys-engineer` → `systems-engineer`
+  - `sec-engineer` → `security-engineer`
+  - `pentester` → `penetration-tester`
+  - `db-engineer` → `database-engineer`
+  - `dev-engineer` → `development-engineer`
+  - `soceng-engineer` → `social-engineering-specialist`
+  - `report-engineer` → `reporting-engineer`
+  - `prompt-engineer`, `forensic-engineer`, `ir-engineer`, `cloud-engineer` y `malware-analyst` mantienen su nombre.
+- `agents/*.md` renombrados, referencias cruzadas actualizadas en documentación, diagramas, bridge, scripts, tests, esquema SQLite, layout de Pixel Office e instaladores.
+- `displayLabels.ts`: nuevas claves y alias (se conservan los alias antiguos para sesiones previas) y etiqueta `Dir. Operaciones`.
+- `INSTALLER_VERSION` actualizado a `1.3.0`.
+
+### Pruebas
+- `python3 docs/assets/generator/build.py` + render de diagramas actualizados.
+- `npm run build:client` y `npx tsc --noEmit -p client/tsconfig.json` → OK.
+- `node --check scripts/install_office.mjs` y `bash -n scripts/install.sh` → OK.
+- `bash scripts/quality.sh --no-lint` → tests + secret_scan + bridge OK.
+
 ## [v1.3.0]
 
 ### Añadido
@@ -10,7 +33,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Respuesta a incidentes:** nuevo agente `ir-engineer` (`#FF3B30`) para triage, contención, erradicación, recuperación y lecciones aprendidas con HITL.
 - **Cloud:** nuevo agente `cloud-engineer` (`#5EEAD4`) para arquitectura y hardening AWS/Azure/GCP, IAM, redes, IaC y CSPM.
 - **Análisis de malware:** nuevo subagente de apoyo `malware-analyst` (`#FFD166`) para análisis aislado de muestras, IOCs, YARA/Sigma y TTPs.
-- **Equipo ampliado a 13 agentes:** `admin-general` delega en 12 especialistas; documentación, organigrama, colores de Pixel Office, overlay y sembrado de los instaladores actualizados.
+- **Equipo ampliado a 13 agentes:** `operations-director` delega en 12 especialistas; documentación, organigrama, colores de Pixel Office, overlay y sembrado de los instaladores actualizados.
 
 ### Cambiado
 - `INSTALLER_VERSION` actualizado a `1.2.0`.
@@ -91,7 +114,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   salida breve (≤20 líneas o JSON compacto). Copias sincronizadas en
   `~/.config/opencode/agents/`.
 - **Capacidad de agentes:** `steps` ampliado a 100 (especialistas) y 120
-  (`admin-general`/`pentester`); permisos explícitos de `shell`, `edit`,
+  (`operations-director`/`penetration-tester`); permisos explícitos de `shell`, `edit`,
   `read`/`glob`/`grep`, `webfetch`/`websearch`, `skill` y directorios externos
   acotados (`/tmp/opencode/**`, `~/.config/opencode/**`); nuevo bloque de
   razonamiento planificar → actuar → verificar → corregir en los 9 prompts.
@@ -196,7 +219,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   `bridge/README.md` actualizados (cobertura, pruebas del bridge, pre-commit,
   tutorial y rutas genéricas).
 - Referencias a directorios no versionados eliminadas de
-  `agents/prompt-engineer.md` y `agents/sys-engineer.md`.
+  `agents/prompt-engineer.md` y `agents/systems-engineer.md`.
 - `scripts/import_nmap.py` reescrito para reutilizar `parse_tools.parse_nmap_xml`
   y `bruce_lib` (se elimina parser XML y conexión SQLite duplicados).
 - `scripts/authorize.py` importa `timedelta` al inicio y valida `--valid-hours`

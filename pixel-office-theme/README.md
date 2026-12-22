@@ -21,14 +21,14 @@ en instalaciones nuevas sin depender de la copia local ignorada por Git.
 
 | Agente | Color |
 | --- | --- |
-| `admin-general` | `#FCEE0A` |
-| `sys-engineer` | `#00F0FF` |
-| `sec-engineer` | `#FF2A6D` |
-| `pentester` | `#FF9F1C` |
-| `db-engineer` | `#00E5A0` |
-| `dev-engineer` | `#2A7FFF` |
-| `soceng-engineer` | `#A8FF3E` |
-| `report-engineer` | `#B026FF` |
+| `operations-director` | `#FCEE0A` |
+| `systems-engineer` | `#00F0FF` |
+| `security-engineer` | `#FF2A6D` |
+| `penetration-tester` | `#FF9F1C` |
+| `database-engineer` | `#00E5A0` |
+| `development-engineer` | `#2A7FFF` |
+| `social-engineering-specialist` | `#A8FF3E` |
+| `reporting-engineer` | `#B026FF` |
 | `prompt-engineer` | `#FF5CC8` |
 | `forensic-engineer` | `#D6D9E0` |
 | `ir-engineer` | `#FF3B30` |

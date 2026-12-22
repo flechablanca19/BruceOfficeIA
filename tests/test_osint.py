@@ -243,12 +243,12 @@ class TestOsintMain(unittest.TestCase):
                 "SELECT category, claim, verified FROM osint_findings"
             ).fetchone()
             log = conn.execute(
-                "SELECT agent_name FROM agent_logs WHERE agent_name = 'soceng-engineer'"
+                "SELECT agent_name FROM agent_logs WHERE agent_name = 'social-engineering-specialist'"
             ).fetchone()
         self.assertEqual(source[0:2], ("rdap", "passive"))
         self.assertEqual(len(source[2]), 64)
         self.assertEqual(finding, ("registro", "Registro RDAP", 0))
-        self.assertEqual(log, ("soceng-engineer",))
+        self.assertEqual(log, ("social-engineering-specialist",))
 
     def test_collector_error_is_recorded_without_claims(self):
         def failing_collector(_identifier: str, _timeout: int) -> dict:

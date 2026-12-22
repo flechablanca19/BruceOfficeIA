@@ -2,7 +2,7 @@
   "name": "openwebui-opencode-bridge",
   "version": "1.0.0",
   "private": true,
-  "description": "Puente OpenAI-compatible entre OpenWebUI y el agente admin-general de OpenCode.",
+  "description": "Puente OpenAI-compatible entre OpenWebUI y el agente operations-director de OpenCode.",
   "type": "module",
   "main": "openwebui-opencode-bridge.mjs",
   "engines": {

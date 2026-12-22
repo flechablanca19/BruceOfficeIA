@@ -69,7 +69,7 @@ engagement. `evidences` y `cve_references` lo hacen al borrar su finding.
 | `cwe_id` | TEXT | Ej. `CWE-79` |
 | `poc`, `impact`, `remediation` | TEXT | Contenido técnico |
 | `status` | TEXT | `open` · `verified` · `remediated` · `accepted_risk` · `false_positive` |
-| `discovered_by` | TEXT | Agente por defecto `pentester` |
+| `discovered_by` | TEXT | Agente por defecto `penetration-tester` |
 | `cve_ids` | TEXT | CSV resumen (detalle en `cve_references`) |
 | `verified_by`, `verified_at` | TEXT | Validación humana/agente |
 

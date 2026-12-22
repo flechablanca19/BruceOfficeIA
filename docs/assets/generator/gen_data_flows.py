@@ -433,7 +433,7 @@ def quality_pipeline() -> str:
 def bridge_architecture() -> str:
     w, h = 1600, 790
     s = [doc(w, h, "PUENTE · OPENWEBUI ↔ OPENCODE", "Bridge OpenAI-compatible con sesiones persistentes",
-             "Traduce el chat de OpenWebUI a sesiones del agente admin-general en OpenCode y conserva el contexto por conversación.",
+             "Traduce el chat de OpenWebUI a sesiones del agente operations-director en OpenCode y conserva el contexto por conversación.",
              "DIAGRAMA · BRIDGE", "docs/assets/diagrams/bridge-architecture.svg")]
     s.append(section_label(46, 148, "Ruta de una petición", "amber"))
     y, ch = 162, 178
@@ -441,7 +441,7 @@ def bridge_architecture() -> str:
         (46, 196, "OP", "red", "Navegador", ["Operador", "LAN local", "UI de chat"]),
         (282, 246, "UI", "blue", "OpenWebUI", ["contenedor · red host", "UI en 127.0.0.1:8090", "OpenAI API → :5050/v1"]),
         (586, 320, "JS", "emerald", "Bridge Node.js · pm2", ["/health · /v1/models", "/v1/chat/completions", "stream SSE y no-stream", "timeout 600 s · reintentos"]),
-        (956, 286, "OC", "violet", "OpenCode runtime", ["agente admin-general", "modelo configurable", "API HTTP 127.0.0.1:<puerto>", "sesión OpenCode por chat"]),
+        (956, 286, "OC", "violet", "OpenCode runtime", ["agente operations-director", "modelo configurable", "API HTTP 127.0.0.1:<puerto>", "sesión OpenCode por chat"]),
         (1292, 262, "K", "red", "Kali Linux · SSH", ["MCP kali-linux (stdio)", "MCP API 127.0.0.1:5000", "nmap · nikto · curl"]),
     ]
     for x, cw, mono, col, title, body in cards:

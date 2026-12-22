@@ -54,9 +54,9 @@ reproducible paso a paso en [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 
 ## Equipo de agentes
 
-![Organigrama: admin-general delega en doce especialistas con ámbito y herramientas acotadas](docs/assets/diagrams/agent-team.svg)
+![Organigrama: operations-director delega en doce especialistas con ámbito y herramientas acotadas](docs/assets/diagrams/agent-team.svg)
 
-*Trece agentes con mínimo privilegio: `admin-general` es el único interlocutor
+*Trece agentes con mínimo privilegio: `operations-director` es el único interlocutor
 con el Operador y delega según especialidad. Reglas completas en
 [`docs/AGENTS.md`](docs/AGENTS.md).*
 

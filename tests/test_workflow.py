@@ -266,10 +266,10 @@ class TestAuthorizationAndEvidenceFlow(unittest.TestCase):
                 "SELECT run_id, tool, target, exit_code FROM evidence_runs"
             ).fetchone()
             log_row = conn.execute(
-                "SELECT agent_name, approved_by_user FROM agent_logs WHERE agent_name = 'pentester'"
+                "SELECT agent_name, approved_by_user FROM agent_logs WHERE agent_name = 'penetration-tester'"
             ).fetchone()
         self.assertEqual(run_row[1:], (TOOL, TARGET, 0))
-        self.assertEqual(log_row, ("pentester", 1))
+        self.assertEqual(log_row, ("penetration-tester", 1))
 
     def test_secret_in_command_is_redacted_in_metadata(self):
         auth_code = _authorize(self.db)["auth_code"]
@@ -289,7 +289,7 @@ class TestAuthorizationAndEvidenceFlow(unittest.TestCase):
         with sqlite3.connect(self.db) as conn:
             stored = conn.execute("SELECT command FROM evidence_runs").fetchone()[0]
             logged = conn.execute(
-                "SELECT command FROM agent_logs WHERE agent_name = 'pentester'"
+                "SELECT command FROM agent_logs WHERE agent_name = 'penetration-tester'"
             ).fetchone()[0]
         self.assertEqual(stored, meta["command"])
         self.assertEqual(logged, meta["command"])

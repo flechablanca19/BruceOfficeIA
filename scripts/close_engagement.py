@@ -139,7 +139,7 @@ def main() -> None:
                 INSERT INTO agent_logs (
                     engagement_id, agent_name, action_summary, approved_by_user,
                     result, evidence_path
-                ) VALUES (?, 'admin-general', ?, 1, 'ok', 'db/redteam.db')
+                ) VALUES (?, 'operations-director', ?, 1, 'ok', 'db/redteam.db')
                 """,
                 (eng["id"], summary),
             )

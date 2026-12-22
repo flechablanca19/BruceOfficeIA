@@ -257,7 +257,7 @@ class TestGenerateReport(unittest.TestCase):
         self.assertEqual(versions[0][0:2], ("md", "1.0"))
         self.assertEqual(versions[0][2], hashlib.sha256(md_path.read_bytes()).hexdigest())
         self.assertEqual(versions[0][3], "scripts/generate_report.py")
-        self.assertEqual(log, ("report-engineer", 1))
+        self.assertEqual(log, ("reporting-engineer", 1))
 
     def test_generate_html_export_and_register(self):
         code, out, err = run_cli(
@@ -760,7 +760,7 @@ class TestCloseEngagementCli(unittest.TestCase):
             ).fetchone()
         self.assertEqual(eng, ("closed", "2026-12-20"))
         self.assertEqual(auth, "revoked")
-        self.assertEqual(log[0], "admin-general")
+        self.assertEqual(log[0], "operations-director")
         self.assertIn("0 expired, 1 revoked", log[1])
 
         code, out, _ = run_cli(

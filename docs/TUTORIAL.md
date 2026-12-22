@@ -142,7 +142,7 @@ with sqlite3.connect(db) as conn:
                   'python3 scripts/run_evidence.py ... -- echo "Evidencia de prueba del tutorial"',
                   'Exposición simulada de información.',
                   'Aplicar el control correspondiente y volver a validar.',
-                  'verified', 'pentester')
+                  'verified', 'penetration-tester')
         """,
         (eng_id, asset_id),
     ).lastrowid

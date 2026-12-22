@@ -101,7 +101,7 @@ def system_overview() -> str:
         (68, 228, "OP", "red", "Operador", "aprobación explícita", "HITL", TINTS["red"], COLORS["red"]),
         (340, 250, "UI", "blue", "OpenWebUI", "navegador · 127.0.0.1:8090", None, None, None),
         (636, 258, "JS", "emerald", "Bridge Node.js", "API OpenAI-compatible · :5050", None, None, None),
-        (940, 250, "OC", "violet", "OpenCode Runtime", "agente admin-general", None, None, None),
+        (940, 250, "OC", "violet", "OpenCode Runtime", "agente operations-director", None, None, None),
     ]
     for x, cw, mono, col, title, sub, _c1, _c2, _c3 in cards:
         s.append(panel(x, y, cw, hc, fill="#FFFFFF", stroke=SOFT, rx=14, shadow=True))
@@ -122,7 +122,7 @@ def system_overview() -> str:
     # agents card
     ax, aw = 1216, 316
     s.append(panel(ax, y, aw, hc, fill="#F8FAFC", stroke="#DDD6FE", rx=14, shadow=True))
-    s.append(tile(ax + 16, y + 18, 42, "8", COLORS["violet"], font_size=19))
+    s.append(tile(ax + 16, y + 18, 42, "12", COLORS["violet"], font_size=19))
     s.append(t(ax + 70, y + 38, "Equipo de especialistas", size=16, weight=800))
     s.append(t(ax + 70, y + 60, "delegación por especialidad", size=11.5, fill=MUTED))
     mini = [("SYS", "orange"), ("SEC", "red"), ("PT", "orange"), ("DB", "cyan"),
@@ -133,7 +133,7 @@ def system_overview() -> str:
         s.append(svg)
         mx += cw + 5
     s.append(arrow(1190, y + hc / 2, 1214, y + hc / 2, "violet"))
-    s.append(t(ax + 16, y + 102, "admin-general delega · ver docs/AGENTS.md", size=9.5, fill=FAINT, italic=True))
+    s.append(t(ax + 16, y + 102, "12 especialistas · operations-director delega", size=9.5, fill=FAINT, italic=True))
 
     # ---------- Band 2 ----------
     s.append(arrow(800, 310, 800, 340, "slate"))

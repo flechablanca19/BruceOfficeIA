@@ -123,7 +123,7 @@ def create_authorization(args: argparse.Namespace) -> dict:
             """
             INSERT INTO agent_logs (engagement_id, agent_name, action_summary, approved_by_user,
                                     authorization_id, target, result)
-            VALUES (?, 'admin-general', ?, 1, ?, ?, 'authorization_created')
+            VALUES (?, 'operations-director', ?, 1, ?, ?, 'authorization_created')
             """,
             (
                 eng["id"],
@@ -187,7 +187,7 @@ def revoke_authorization(args: argparse.Namespace) -> None:
         conn.execute(
             """
             INSERT INTO agent_logs (agent_name, action_summary, approved_by_user, authorization_id, result)
-            VALUES ('admin-general', ?, 1, ?, 'authorization_revoked')
+            VALUES ('operations-director', ?, 1, ?, 'authorization_revoked')
             """,
             (f"[REVOCACION {args.revoke}] Autorización revocada por el Operador.", row["id"]),
         )

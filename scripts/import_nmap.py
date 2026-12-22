@@ -93,7 +93,7 @@ def import_to_db(db_path: Path, engagement_code: str, hosts: list[dict]) -> int:
         conn.execute(
             """
             INSERT INTO agent_logs (engagement_id, agent_name, action_summary, approved_by_user)
-            VALUES (?, 'pentester', ?, 1)
+            VALUES (?, 'penetration-tester', ?, 1)
             """,
             (eng_id, f"Importación Nmap XML: {len(hosts)} hosts procesados ({inserted} nuevos)."),
         )

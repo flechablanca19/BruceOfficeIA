@@ -177,7 +177,7 @@ if ($NoSeed) {
   Write-Host "[SKIP] --no-start activado; Pixel Office instalado sin arrancar."
 } else {
   # Sembrar agentes via POST /events
-  $agents = @("admin-general","sys-engineer","sec-engineer","pentester","db-engineer","dev-engineer","soceng-engineer","report-engineer","prompt-engineer","forensic-engineer","ir-engineer","cloud-engineer","malware-analyst")
+  $agents = @("operations-director","systems-engineer","security-engineer","penetration-tester","database-engineer","development-engineer","social-engineering-specialist","reporting-engineer","prompt-engineer","forensic-engineer","ir-engineer","cloud-engineer","malware-analyst")
   Write-Host "[INFO] Sembrando $($agents.Count) agentes en Pixel Office..."
   foreach ($agent in $agents) {
     try {

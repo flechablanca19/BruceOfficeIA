@@ -93,7 +93,7 @@ def build_manifest() -> dict:
         "manifest_version": 1,
         "run_id": RUN_ID,
         "note": (
-            "Evidencia cruda histórica del pentester en Kali (/home/kali/pentest-e002), "
+            "Evidencia cruda histórica del penetration-tester en Kali (/home/kali/pentest-e002), "
             "copiada al workspace el 2026-12-19 y verificada por SHA-256."
         ),
         "source_host": "kali@192.168.68.105:/home/kali/pentest-e002",
@@ -208,7 +208,7 @@ def main() -> None:
         conn.execute(
             """
             INSERT INTO agent_logs (engagement_id, agent_name, action_summary, approved_by_user, result, evidence_path)
-            VALUES (?, 'db-engineer', ?, 1, 'ok', ?)
+            VALUES (?, 'database-engineer', ?, 1, 'ok', ?)
             """,
             (
                 eng_id,

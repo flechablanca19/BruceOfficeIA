@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Puente OpenAI-compatible entre OpenWebUI y el agente `admin-general` de OpenCode.
+ * Puente OpenAI-compatible entre OpenWebUI y el agente `operations-director` de OpenCode.
  *
  * Expone:
  *   GET  /health
@@ -41,7 +41,7 @@ const CORS_ORIGINS = new Set(
     .map((s) => s.trim())
     .filter(Boolean),
 );
-const AGENT = process.env.OPENCODE_AGENT || "admin-general";
+const AGENT = process.env.OPENCODE_AGENT || "operations-director";
 const MODEL_PROVIDER = process.env.OPENCODE_MODEL_PROVIDER || "openrouter";
 const MODEL_ID = process.env.OPENCODE_MODEL_ID || "z-ai/glm-5.3:free";
 const DIRECTORY = process.env.OPENCODE_DIRECTORY || DEFAULT_DIRECTORY;

@@ -3,7 +3,7 @@
 El equipo está formado por **13 agentes** definidos en `agents/*.md`. Cada archivo
 tiene front-matter compatible con OpenCode (`description`, `mode`, `model`,
 `steps`, `color`, `permissions`) seguido del system prompt operativo. El nombre
-del agente es el del archivo (sin `.md`). El `admin-general` es el único
+del agente es el del archivo (sin `.md`). El `operations-director` es el único
 interlocutor con el Operador y delega en los especialistas según su especialidad.
 
 Los agentes instalados en `~/.config/opencode/agents/` deben mantenerse
@@ -13,14 +13,14 @@ sincronizados con `agents/*.md` (`cp agents/*.md ~/.config/opencode/agents/`).
 
 | Agente | Rol | Modo | Ámbito principal |
 | :--- | :--- | :---: | :--- |
-| `admin-general` | Administrador General y Orquestador Red Team | primary | Contacto con el Operador, planificación, delegación, autorizaciones, consolidación |
-| `sys-engineer` | Ingeniero en Sistemas e Infraestructura | subagent | Linux/Windows, redes, Docker, servicios en segundo plano, SSH |
-| `sec-engineer` | Ingeniero en Ciberseguridad y Arquitectura | subagent | Análisis de riesgos, hardening, marcos normativos (OWASP, NIST, CIS, ISO 27001) |
-| `pentester` | Ingeniero Pentester (Operaciones Ofensivas) | subagent | Reconocimiento, enumeración, validación, post-explotación ética vía MCP Kali |
-| `db-engineer` | Ingeniero en Bases de Datos | subagent | Esquema SQLite, integridad referencial, consultas de activos/hallazgos/evidencias |
-| `dev-engineer` | Ingeniero en Desarrollo y Automatización | subagent | Scripts Python/Bash/Go, parsers de herramientas, automatización de reportes |
-| `soceng-engineer` | Ingeniero en Ingeniería Social y OSINT | subagent | OSINT, superficie de exposición humana, campañas controladas de concienciación |
-| `report-engineer` | Ingeniero en Reportes de Ciberseguridad | subagent | Informes ejecutivos/técnicos, métricas CVSS, exportación Markdown/PDF/HTML |
+| `operations-director` | Administrador General y Orquestador Red Team | primary | Contacto con el Operador, planificación, delegación, autorizaciones, consolidación |
+| `systems-engineer` | Ingeniero en Sistemas e Infraestructura | subagent | Linux/Windows, redes, Docker, servicios en segundo plano, SSH |
+| `security-engineer` | Ingeniero en Ciberseguridad y Arquitectura | subagent | Análisis de riesgos, hardening, marcos normativos (OWASP, NIST, CIS, ISO 27001) |
+| `penetration-tester` | Ingeniero Pentester (Operaciones Ofensivas) | subagent | Reconocimiento, enumeración, validación, post-explotación ética vía MCP Kali |
+| `database-engineer` | Ingeniero en Bases de Datos | subagent | Esquema SQLite, integridad referencial, consultas de activos/hallazgos/evidencias |
+| `development-engineer` | Ingeniero en Desarrollo y Automatización | subagent | Scripts Python/Bash/Go, parsers de herramientas, automatización de reportes |
+| `social-engineering-specialist` | Ingeniero en Ingeniería Social y OSINT | subagent | OSINT, superficie de exposición humana, campañas controladas de concienciación |
+| `reporting-engineer` | Ingeniero en Reportes de Ciberseguridad | subagent | Informes ejecutivos/técnicos, métricas CVSS, exportación Markdown/PDF/HTML |
 | `prompt-engineer` | Ingeniero en Prompts y Optimización de Agentes | subagent | Auditoría y mejora de system prompts, plantillas y flujos de razonamiento |
 | `forensic-engineer` | Ingeniero en Informática Forense (DFIR) | subagent | Adquisición/preservación de evidencia, cadena de custodia, timeline y artefactos |
 | `ir-engineer` | Ingeniero en Respuesta a Incidentes | subagent | Triage, contención, erradicación, recuperación y lecciones aprendidas |
@@ -31,25 +31,25 @@ sincronizados con `agents/*.md` (`cp agents/*.md ~/.config/opencode/agents/`).
 
 1. **Human-in-the-Loop:** ninguna acción activa, destructiva o instalación global se
    ejecuta sin plan presentado y aprobación explícita del Operador.
-2. **Alcance estricto:** `pentester`, `soceng-engineer`, `forensic-engineer`,
+2. **Alcance estricto:** `penetration-tester`, `social-engineering-specialist`, `forensic-engineer`,
    `ir-engineer`, `cloud-engineer` y `malware-analyst` solo operan sobre activos,
    cuentas o evidencia autorizados y dentro de `assets`; la evidencia original
    nunca se modifica y el malware solo se analiza en entorno aislado.
 3. **Credenciales:** prohibido escribir contraseñas, tokens o llaves privadas en
    logs, reportes, tablas o archivos versionados.
 4. **Trazabilidad:** todo hallazgo validado se registra en SQLite (`findings`) antes
-   de pasar a `report-engineer`; las afirmaciones OSINT viven separadas
+   de pasar a `reporting-engineer`; las afirmaciones OSINT viven separadas
    (`osint_findings`, `verified=0`).
 
 ## 3. Flujo de delegación
 
-![Organigrama del equipo: el Operador se comunica con admin-general, que delega en doce especialistas](assets/diagrams/agent-team.svg)
+![Organigrama del equipo: el Operador se comunica con operations-director, que delega en doce especialistas](assets/diagrams/agent-team.svg)
 
-*`admin-general` es el único canal con el Operador. Los especialistas tienen
+*`operations-director` es el único canal con el Operador. Los especialistas tienen
 `permissions` que deniegan la delegación en subagentes (no hay delegación
 recursiva) y declaran acceso explícito a `read`, `glob`, `grep`, `shell`,
 `edit`, `webfetch`, `websearch`, `skill` y directorios externos acotados;
-`pentester` requiere autorización `AUTH-...` vigente y `soceng-engineer` opera
+`penetration-tester` requiere autorización `AUTH-...` vigente y `social-engineering-specialist` opera
 en modo pasivo.*
 
 ## 4. Cómo añadir o modificar un agente
@@ -74,14 +74,14 @@ Operador.
 
 | Agente | `steps` | Delegación (`subagent`) | Herramientas |
 | :--- | :---: | :---: | :--- |
-| `admin-general` | 120 | allow (`*`) | shell, edit, read/glob/grep, web, skill, external_directory |
-| `pentester` | 120 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
-| `sys-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
-| `sec-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
-| `db-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
-| `dev-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
-| `soceng-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
-| `report-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `operations-director` | 120 | allow (`*`) | shell, edit, read/glob/grep, web, skill, external_directory |
+| `penetration-tester` | 120 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `systems-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `security-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `database-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `development-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `social-engineering-specialist` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `reporting-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
 | `prompt-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
 | `forensic-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
 | `ir-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |

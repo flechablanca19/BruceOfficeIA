@@ -225,7 +225,7 @@ def main() -> None:
             INSERT INTO agent_logs (
                 engagement_id, agent_name, action_summary, approved_by_user,
                 authorization_id, target, command, result, evidence_path
-            ) VALUES (?, 'pentester', ?, 1, ?, ?, ?, ?, ?)
+            ) VALUES (?, 'penetration-tester', ?, 1, ?, ?, ?, ?, ?)
             """,
             (
                 eng["id"],

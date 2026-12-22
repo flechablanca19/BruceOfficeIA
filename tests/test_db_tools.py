@@ -154,7 +154,7 @@ class TestInitAndMigrate(unittest.TestCase):
             ).fetchone()
             self.assertEqual(row, ("FND-OLD", "Antiguo"))
             log_count = conn.execute(
-                "SELECT COUNT(*) FROM agent_logs WHERE agent_name = 'db-engineer'"
+                "SELECT COUNT(*) FROM agent_logs WHERE agent_name = 'database-engineer'"
             ).fetchone()[0]
             self.assertEqual(log_count, 1)
 

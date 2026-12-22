@@ -20,9 +20,9 @@ import readline from "node:readline";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-export const INSTALLER_VERSION = "1.2.0";
+export const INSTALLER_VERSION = "1.3.0";
 export const DEFAULT_OPENCODE_CONFIG_SCHEMA = "https://opencode.ai/config.json";
-export const DEFAULT_AGENT = "admin-general";
+export const DEFAULT_AGENT = "operations-director";
 export const DEFAULT_MODEL = "openrouter/openrouter/free";
 export const DEFAULT_PIXEL_PORT = 5100;
 export const OPENCODE_PACKAGE = "@opencode/cli";
@@ -584,7 +584,7 @@ export function listAgentFiles(sourceDir) {
 
 export function listAgentNames(sourceDir) {
   const names = listAgentFiles(sourceDir).map((file) => file.replace(/\.md$/i, ""));
-  const priority = ["admin-general"];
+  const priority = ["operations-director"];
   return names.sort((a, b) => {
     const ia = priority.indexOf(a);
     const ib = priority.indexOf(b);
@@ -1343,7 +1343,7 @@ Opciones de install:
   --no-start               Instalar Pixel Office sin arrancar el servidor
   --no-open                No abrir el navegador
   --force-pixel            Reinstalar dependencias de la app Pixel Office
-  --force-default-agent    Fijar admin-general como default_agent
+  --force-default-agent    Fijar operations-director como default_agent
   --pixel-version <ver>    Versión de ${PIXEL_PACKAGE} (por defecto latest)
 
 Variables de entorno:

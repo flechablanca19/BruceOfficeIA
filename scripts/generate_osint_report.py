@@ -274,7 +274,7 @@ def main() -> None:
             conn.execute(
                 """
                 INSERT INTO agent_logs (engagement_id, agent_name, action_summary, approved_by_user, result, evidence_path)
-                VALUES (?, 'report-engineer', ?, 1, 'osint_report_generated', ?)
+                VALUES (?, 'reporting-engineer', ?, 1, 'osint_report_generated', ?)
                 """,
                 (
                     data["engagement"]["id"],

@@ -85,19 +85,19 @@ Catálogo completo en [`SCRIPTS.md`](SCRIPTS.md).
 
 Trece definiciones de agente en Markdown con front-matter compatible con
 OpenCode (`description`, `mode`, `model`, `steps`, `color`, `permissions`) y
-reglas operativas. El `admin-general` es el único interlocutor con el Operador y
+reglas operativas. El `operations-director` es el único interlocutor con el Operador y
 delega según especialidad. Ver [`AGENTS.md`](AGENTS.md).
 
 ### 4.4 Puente OpenWebUI ↔ OpenCode (`bridge/`)
 
 Servicio Node.js (`openwebui-opencode-bridge.mjs`) que expone una API compatible
 con OpenAI (`/health`, `/v1/models`, `/v1/chat/completions`) y la traduce a
-sesiones del agente `admin-general` en OpenCode. Detalles en
+sesiones del agente `operations-director` en OpenCode. Detalles en
 [`../bridge/README.md`](../bridge/README.md).
 
 ### 4.5 Integración con Kali Linux (`config/kali-mcp.json`)
 
-El agente `pentester` ejecuta herramientas a través del MCP `kali-linux` por SSH.
+El agente `penetration-tester` ejecuta herramientas a través del MCP `kali-linux` por SSH.
 La configuración local no se versiona (contiene credenciales/rutas). Guía de
 llaves en [`kali-ssh-setup.md`](kali-ssh-setup.md).
 

@@ -205,7 +205,7 @@ def plan_evidence_repair(
                     f"Informe definitivo v{rep['version']} del activo "
                     "(evidencia documental; sustituye a versiones anteriores)"
                 ),
-                "tool": first.get("tool") or "report-engineer",
+                "tool": first.get("tool") or "reporting-engineer",
                 "target": first.get("target") or first.get("asset_identifier"),
                 "collected_at": str(rep.get("generated_at") or "")[:10] or None,
                 "verified": 1,
@@ -345,7 +345,7 @@ def main() -> None:
                 INSERT INTO agent_logs (
                     engagement_id, agent_name, action_summary, approved_by_user,
                     result, evidence_path
-                ) VALUES (?, 'report-engineer', ?, 1, 'ok', 'reports')
+                ) VALUES (?, 'reporting-engineer', ?, 1, 'ok', 'reports')
                 """,
                 (eng_id, summary),
             )

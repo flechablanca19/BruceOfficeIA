@@ -99,7 +99,7 @@ def insert_seed_data(conn: sqlite3.Connection) -> None:
             "Acceso administrativo total a la aplicación y potencial lectura de la base de datos.",
             "Implementar consultas parametrizadas (PDO/Prepared Statements) y validación estricta de entrada.",
             "verified",
-            "pentester",
+            "penetration-tester",
         ),
         (
             eng_id,
@@ -115,7 +115,7 @@ def insert_seed_data(conn: sqlite3.Connection) -> None:
             "Incrementa la superficie de exposición ante ataques de clickjacking y XSS reflejado.",
             "Configurar cabeceras de seguridad en el VirtualHost de Apache o proxy inverso.",
             "open",
-            "sec-engineer",
+            "security-engineer",
         ),
     ]
 
@@ -159,7 +159,7 @@ def insert_seed_data(conn: sqlite3.Connection) -> None:
         INSERT INTO agent_logs (engagement_id, agent_name, action_summary, approved_by_user)
         VALUES (?, ?, ?, ?)
         """,
-        (eng_id, "admin-general", "Inicialización de base de datos con datos de prueba.", 1),
+        (eng_id, "operations-director", "Inicialización de base de datos con datos de prueba.", 1),
     )
     conn.commit()
 
