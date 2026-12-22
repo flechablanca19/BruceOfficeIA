@@ -20,7 +20,7 @@ import readline from "node:readline";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-export const INSTALLER_VERSION = "1.3.1";
+export const INSTALLER_VERSION = "1.3.2";
 export const DEFAULT_OPENCODE_CONFIG_SCHEMA = "https://opencode.ai/config.json";
 export const DEFAULT_AGENT = "operations-director";
 export const DEFAULT_MODEL = "openrouter/openrouter/free";

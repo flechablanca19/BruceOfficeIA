@@ -18,13 +18,13 @@
   "zones": [
     {
       "id": "command-center",
-      "label": "Centro de Mando",
+      "label": "Command Center",
       "bounds": { "x": 1, "y": 1, "w": 8, "h": 6 },
       "props": ["holo-map-table", "wall-screen-global-threats", "coffee-machine"]
     },
     {
       "id": "server-room",
-      "label": "Sala de Servidores & Kali Cluster",
+      "label": "Server Room & Kali Cluster",
       "bounds": { "x": 17, "y": 1, "w": 6, "h": 7 },
       "props": [
         "server-rack-kali-mcp",
@@ -37,13 +37,13 @@
     },
     {
       "id": "ops-floor",
-      "label": "Piso de Operaciones Ofensivas",
+      "label": "Offensive Operations Floor",
       "bounds": { "x": 1, "y": 8, "w": 15, "h": 7 },
       "props": ["whiteboard-attack-graph", "cable-trays", "status-ticker-display"]
     },
     {
       "id": "intel-reporting-lab",
-      "label": "Laboratorio de Inteligencia y Reportes",
+      "label": "Intelligence & Reporting Lab",
       "bounds": { "x": 17, "y": 9, "w": 6, "h": 6 },
       "props": ["evidence-locker", "printer-classified", "cvss-board"]
     }
@@ -51,7 +51,7 @@
   "workstations": [
     {
       "agentId": "operations-director",
-      "name": "Administrador General",
+      "name": "Operations Director",
       "zone": "command-center",
       "position": { "x": 4, "y": 3 },
       "deskType": "executive-triple-monitor",
@@ -60,7 +60,7 @@
     },
     {
       "agentId": "penetration-tester",
-      "name": "Ingeniero Pentester",
+      "name": "Penetration Tester",
       "zone": "ops-floor",
       "position": { "x": 3, "y": 10 },
       "deskType": "hacker-quad-monitor-kali",
@@ -69,7 +69,7 @@
     },
     {
       "agentId": "security-engineer",
-      "name": "Ingeniero en Ciberseguridad",
+      "name": "Security Engineer",
       "zone": "ops-floor",
       "position": { "x": 7, "y": 10 },
       "deskType": "dual-monitor-siem",
@@ -78,7 +78,7 @@
     },
     {
       "agentId": "systems-engineer",
-      "name": "Ingeniero en Sistemas",
+      "name": "Systems Engineer",
       "zone": "server-room",
       "position": { "x": 18, "y": 5 },
       "deskType": "rack-console-crashcart",
@@ -87,7 +87,7 @@
     },
     {
       "agentId": "development-engineer",
-      "name": "Ingeniero en Desarrollo",
+      "name": "Development Engineer",
       "zone": "ops-floor",
       "position": { "x": 11, "y": 10 },
       "deskType": "ultrawide-code-station",
@@ -96,7 +96,7 @@
     },
     {
       "agentId": "database-engineer",
-      "name": "Ingeniero en Bases de Datos",
+      "name": "Database Engineer",
       "zone": "ops-floor",
       "position": { "x": 3, "y": 13 },
       "deskType": "dual-monitor-schema",
@@ -105,7 +105,7 @@
     },
     {
       "agentId": "social-engineering-specialist",
-      "name": "Ingeniero en Ingeniería Social",
+      "name": "Social Engineering Specialist",
       "zone": "ops-floor",
       "position": { "x": 7, "y": 13 },
       "deskType": "osint-dual-monitor",
@@ -114,7 +114,7 @@
     },
     {
       "agentId": "prompt-engineer",
-      "name": "Ingeniero en Prompts",
+      "name": "Prompt Engineer",
       "zone": "ops-floor",
       "position": { "x": 11, "y": 13 },
       "deskType": "ai-tuning-console",
@@ -123,7 +123,7 @@
     },
     {
       "agentId": "reporting-engineer",
-      "name": "Ingeniero en Reportes",
+      "name": "Reporting Engineer",
       "zone": "intel-reporting-lab",
       "position": { "x": 19, "y": 11 },
       "deskType": "editorial-dual-monitor",

@@ -13,19 +13,19 @@ sincronizados con `agents/*.md` (`cp agents/*.md ~/.config/opencode/agents/`).
 
 | Agente | Rol | Modo | Ámbito principal |
 | :--- | :--- | :---: | :--- |
-| `operations-director` | Administrador General y Orquestador Red Team | primary | Contacto con el Operador, planificación, delegación, autorizaciones, consolidación |
-| `systems-engineer` | Ingeniero en Sistemas e Infraestructura | subagent | Linux/Windows, redes, Docker, servicios en segundo plano, SSH |
-| `security-engineer` | Ingeniero en Ciberseguridad y Arquitectura | subagent | Análisis de riesgos, hardening, marcos normativos (OWASP, NIST, CIS, ISO 27001) |
-| `penetration-tester` | Ingeniero Pentester (Operaciones Ofensivas) | subagent | Reconocimiento, enumeración, validación, post-explotación ética vía MCP Kali |
-| `database-engineer` | Ingeniero en Bases de Datos | subagent | Esquema SQLite, integridad referencial, consultas de activos/hallazgos/evidencias |
-| `development-engineer` | Ingeniero en Desarrollo y Automatización | subagent | Scripts Python/Bash/Go, parsers de herramientas, automatización de reportes |
-| `social-engineering-specialist` | Ingeniero en Ingeniería Social y OSINT | subagent | OSINT, superficie de exposición humana, campañas controladas de concienciación |
-| `reporting-engineer` | Ingeniero en Reportes de Ciberseguridad | subagent | Informes ejecutivos/técnicos, métricas CVSS, exportación Markdown/PDF/HTML |
-| `prompt-engineer` | Ingeniero en Prompts y Optimización de Agentes | subagent | Auditoría y mejora de system prompts, plantillas y flujos de razonamiento |
-| `forensic-engineer` | Ingeniero en Informática Forense (DFIR) | subagent | Adquisición/preservación de evidencia, cadena de custodia, timeline y artefactos |
-| `ir-engineer` | Ingeniero en Respuesta a Incidentes | subagent | Triage, contención, erradicación, recuperación y lecciones aprendidas |
-| `cloud-engineer` | Ingeniero en Cloud (AWS/Azure/GCP) | subagent | Arquitectura cloud, IAM, redes, IaC, CSPM y hardening |
-| `malware-analyst` | Analista de Malware | subagent | Análisis estático/dinámico aislado, IOCs, YARA/Sigma y MITRE ATT&CK |
+| `operations-director` | Operations Director y Orquestador Red Team | primary | Contacto con el Operador, planificación, delegación, autorizaciones, consolidación |
+| `systems-engineer` | Systems Engineer (Infraestructura) | subagent | Linux/Windows, redes, Docker, servicios en segundo plano, SSH |
+| `security-engineer` | Security Engineer (Ciberseguridad y Arquitectura) | subagent | Análisis de riesgos, hardening, marcos normativos (OWASP, NIST, CIS, ISO 27001) |
+| `penetration-tester` | Penetration Tester (Operaciones Ofensivas) | subagent | Reconocimiento, enumeración, validación, post-explotación ética vía MCP Kali |
+| `database-engineer` | Database Engineer | subagent | Esquema SQLite, integridad referencial, consultas de activos/hallazgos/evidencias |
+| `development-engineer` | Development Engineer (Automatización) | subagent | Scripts Python/Bash/Go, parsers de herramientas, automatización de reportes |
+| `social-engineering-specialist` | Social Engineering Specialist (OSINT) | subagent | OSINT, superficie de exposición humana, campañas controladas de concienciación |
+| `reporting-engineer` | Reporting Engineer (Ciberseguridad) | subagent | Informes ejecutivos/técnicos, métricas CVSS, exportación Markdown/PDF/HTML |
+| `prompt-engineer` | Prompt Engineer (Optimización de Agentes) | subagent | Auditoría y mejora de system prompts, plantillas y flujos de razonamiento |
+| `forensic-engineer` | Forensic Engineer (DFIR) | subagent | Adquisición/preservación de evidencia, cadena de custodia, timeline y artefactos |
+| `ir-engineer` | Incident Response Engineer (IR) | subagent | Triage, contención, erradicación, recuperación y lecciones aprendidas |
+| `cloud-engineer` | Cloud Engineer (AWS/Azure/GCP) | subagent | Arquitectura cloud, IAM, redes, IaC, CSPM y hardening |
+| `malware-analyst` | Malware Analyst | subagent | Análisis estático/dinámico aislado, IOCs, YARA/Sigma y MITRE ATT&CK |
 
 ## 2. Reglas críticas (todas las delegaciones)
 

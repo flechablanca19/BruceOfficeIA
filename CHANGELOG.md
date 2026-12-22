@@ -3,6 +3,19 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [v1.4.2]
+
+### Cambiado
+- **Nombres visibles de los agentes en inglés profesional:** las etiquetas de Pixel Office (`displayLabels.ts`), las señales de zona (`PixiScene.tsx`), los nombres de estaciones y zonas de `config/pixel-office-layout.json`, las descripciones y el nombre de rol en `agents/*.md`, la tabla de `docs/AGENTS.md` y el organigrama (`docs/assets/diagrams/agent-team.svg/.png`) usan ahora nombres como `Operations Director`, `Systems Engineer`, `Security Engineer`, `Penetration Tester`, `Database Engineer`, `Development Engineer`, `Social Engineering Specialist`, `Reporting Engineer`, `Prompt Engineer`, `Forensic Engineer`, `Incident Response Engineer`, `Cloud Engineer` y `Malware Analyst`.
+- **UI de Pixel Office en inglés:** paneles, estados, leyenda de zonas y textos de cabecera traducidos para coherencia con los nombres de los agentes.
+- Los IDs de agente y los alias de compatibilidad se mantienen sin cambios.
+- `INSTALLER_VERSION` actualizado a `1.3.2`.
+
+### Pruebas
+- `npm run build:client` y `npx tsc --noEmit -p client/tsconfig.json` → OK.
+- `python3 docs/assets/generator/build.py` + `render_svg.sh` → diagramas regenerados.
+- `bash scripts/quality.sh --no-lint` → tests + secret_scan + bridge OK.
+
 ## [v1.4.1]
 
 ### Añadido
