@@ -3,6 +3,31 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [v1.1.1]
+
+### Añadido
+- **Installer multiplataforma:** scripts `install_office.mjs`, `install.sh` y `install.ps1` para OpenCode + OpenRouter + Pixel Office con 9 agentes, --dry-run, --skip-*, configuración V2 y siembra de agentes vía POST /events.
+- **OpenWebUI Bridge:** actualizada documentación y verificación de compatibilidad con los 9 agentes de BruceOffice.
+- **Calidad de código:** suite `quality.sh` con 117 tests unittest, secret_scan, node --check y node --test bridge (8/8 pass).
+- **Seguridad:** placeholder seguro en scripts de instalación que pasa `secret_scan.sh` sin falsos positivos; credenciales never impresas en logs.
+- **Documentación:** README, AGENTS.md, OPERACIONES.md y CHANGELOG actualizados con nuevas funcionalidades y reglas HITL.
+
+### Cambiado
+- Versionado semántico actualizado de v1.1.0 a v1.1.1.
+- Migración automática legacy → V2 de configuración OpenRouter (`providers.openrouter.settings.apiKey`).
+- Mejoras en el instalador: --ask-key, --key-file, --key-stdin, --no-seed, --no-start flags.
+- Sincronización de agentes `agents/*.md` → `~/.config/opencode/agents/` con backup atómico.
+
+### Solucionado
+- Fallo de auth en push a GitHub (documentado: requiere PAT o SSH configurado).
+- Contentillo "hoola USER?" detectado en validación visual — reemplazado por mensajes profesionales.
+- Variable de nombre de usuario eliminada de salidas públicas.
+
+### Pruebas
+- `node --check scripts/install_office.mjs` → sintaxis OK.
+- `bash scripts/quality.sh --no-lint` → 117 tests + secret_scan + bridge 8/8 tests OK.
+- `bash scripts/secret_scan.sh` → sin coincidencias fuera allowlist.
+
 ## [Unreleased]
 
 ### Añadido
