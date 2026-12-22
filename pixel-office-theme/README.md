@@ -30,6 +30,10 @@ en instalaciones nuevas sin depender de la copia local ignorada por Git.
 | `soceng-engineer` | `#A8FF3E` |
 | `report-engineer` | `#B026FF` |
 | `prompt-engineer` | `#FF5CC8` |
+| `forensic-engineer` | `#D6D9E0` |
+| `ir-engineer` | `#FF3B30` |
+| `cloud-engineer` | `#5EEAD4` |
+| `malware-analyst` | `#FFD166` |
 
 Los mismos valores están en el front-matter `color` de `agents/*.md` y en
 `opencode-pixel-office/client/src/displayLabels.ts` (`AGENT_COLORS`).

@@ -236,8 +236,8 @@ else
       fi
       sleep 1
     done
-    # Sembrar los 9 agentes vía POST /events
-    AGENT_NAMES=("admin-general" "sys-engineer" "sec-engineer" "pentester" "db-engineer" "dev-engineer" "soceng-engineer" "report-engineer" "prompt-engineer")
+    # Sembrar los 13 agentes vía POST /events
+    AGENT_NAMES=("admin-general" "sys-engineer" "sec-engineer" "pentester" "db-engineer" "dev-engineer" "soceng-engineer" "report-engineer" "prompt-engineer" "forensic-engineer" "ir-engineer" "cloud-engineer" "malware-analyst")
     echo "[INFO] Sembrando ${#AGENT_NAMES[@]} agentes en Pixel Office..."
     for agent in "${AGENT_NAMES[@]}"; do
       curl -s -X POST "http://127.0.0.1:5100/events" \

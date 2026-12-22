@@ -12,7 +12,7 @@ renderizan SVG.
 | `banner.svg` | 1600×420 | Cabecera de `README.md` |
 | `diagrams/system-overview.svg` | 1600×880 | Arquitectura general (README, `ARCHITECTURE.md`) |
 | `diagrams/workflow-phases.svg` | 1600×860 | Flujo operativo por fases (README, `ARCHITECTURE.md`, `OPERACIONES.md`, `TUTORIAL.md`) |
-| `diagrams/agent-team.svg` | 1600×900 | Organigrama de los 9 agentes (README, `AGENTS.md`) |
+| `diagrams/agent-team.svg` | 1600×1080 | Organigrama de los 13 agentes (README, `AGENTS.md`) |
 | `diagrams/authorization-gate.svg` | 1600×850 | Gate HITL y ciclo de vida de autorizaciones (`ARCHITECTURE.md`, `SECURITY.md`, `TUTORIAL.md`) |
 | `diagrams/evidence-integrity.svg` | 1600×780 | Cadena de custodia y verificación SHA-256 (`ARCHITECTURE.md`) |
 | `diagrams/osint-flow.svg` | 1600×760 | OSINT pasivo y frontera de confianza (`OPERACIONES.md`) |

@@ -54,15 +54,15 @@ reproducible paso a paso en [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 
 ## Equipo de agentes
 
-![Organigrama: admin-general delega en ocho especialistas con ámbito y herramientas acotadas](docs/assets/diagrams/agent-team.svg)
+![Organigrama: admin-general delega en doce especialistas con ámbito y herramientas acotadas](docs/assets/diagrams/agent-team.svg)
 
-*Nueve agentes con mínimo privilegio: `admin-general` es el único interlocutor
+*Trece agentes con mínimo privilegio: `admin-general` es el único interlocutor
 con el Operador y delega según especialidad. Reglas completas en
 [`docs/AGENTS.md`](docs/AGENTS.md).*
 
 ## Estructura
 
-- `agents/` — definiciones de los 9 agentes del equipo ([`docs/AGENTS.md`](docs/AGENTS.md)).
+- `agents/` — definiciones de los 13 agentes del equipo ([`docs/AGENTS.md`](docs/AGENTS.md)).
 - `bridge/` — puente OpenWebUI ↔ OpenCode ([`bridge/README.md`](bridge/README.md)).
 - `config/` — configuración local (layout Pixel Office; secretos ignorados).
 - `pixel-office-theme/` — overlay del tema Cyberpunk 2077 (Night City) y utilidad de recoloreado; los instaladores lo aplican sobre Pixel Office.

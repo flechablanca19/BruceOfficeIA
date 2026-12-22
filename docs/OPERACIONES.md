@@ -10,7 +10,7 @@ ejecuta actividad de red sin autorización registrada.
 
 | Ruta | Uso |
 | :--- | :--- |
-| `agents/*.md` | Definición y reglas de los 9 agentes |
+| `agents/*.md` | Definición y reglas de los 13 agentes |
 | `templates/pentest_checklist.md` | Checklist metodológico PTES por engagement |
 | `templates/pentest_report_template.md` | Plantilla Jinja2 del informe de pentesting |
 | `templates/osint_report_template.md` | Plantilla Jinja2 del informe OSINT |

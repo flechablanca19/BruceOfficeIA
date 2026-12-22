@@ -3,6 +3,25 @@
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [v1.3.0]
+
+### Añadido
+- **Informática forense y DFIR:** nuevo agente `forensic-engineer` (`#D6D9E0`) para adquisición/preservación de evidencia, cadena de custodia, hashing SHA-256, timeline y análisis de artefactos.
+- **Respuesta a incidentes:** nuevo agente `ir-engineer` (`#FF3B30`) para triage, contención, erradicación, recuperación y lecciones aprendidas con HITL.
+- **Cloud:** nuevo agente `cloud-engineer` (`#5EEAD4`) para arquitectura y hardening AWS/Azure/GCP, IAM, redes, IaC y CSPM.
+- **Análisis de malware:** nuevo subagente de apoyo `malware-analyst` (`#FFD166`) para análisis aislado de muestras, IOCs, YARA/Sigma y TTPs.
+- **Equipo ampliado a 13 agentes:** `admin-general` delega en 12 especialistas; documentación, organigrama, colores de Pixel Office, overlay y sembrado de los instaladores actualizados.
+
+### Cambiado
+- `INSTALLER_VERSION` actualizado a `1.2.0`.
+- `displayLabels.ts`: nuevas etiquetas, zonas y colores para `forensic-engineer`, `ir-engineer`, `cloud-engineer` y `malware-analyst`.
+- Instaladores `install.sh` e `install.ps1` siembran los 13 agentes en Pixel Office.
+
+### Pruebas
+- `npm run build:client` y `npx tsc --noEmit -p client/tsconfig.json` → OK.
+- `node --check scripts/install_office.mjs` y `bash -n scripts/install.sh` → OK.
+- `bash scripts/quality.sh --no-lint` → tests + secret_scan + bridge OK.
+
 ## [v1.2.0]
 
 ### Añadido

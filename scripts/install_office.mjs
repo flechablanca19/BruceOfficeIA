@@ -3,7 +3,7 @@
 // Instalador multiplataforma (Linux / macOS / Windows) de:
 //   - OpenCode CLI
 //   - Proveedor OpenRouter (API key oculta, config V2)
-//   - Equipo de 9 agentes de BruceOfficeV1.0
+//   - Equipo de 13 agentes de BruceOfficeV1.0
 //   - OpenCode Pixel Office (plugin + app + servidor local)
 //
 // Reglas de seguridad:
@@ -20,7 +20,7 @@ import readline from "node:readline";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-export const INSTALLER_VERSION = "1.1.0";
+export const INSTALLER_VERSION = "1.2.0";
 export const DEFAULT_OPENCODE_CONFIG_SCHEMA = "https://opencode.ai/config.json";
 export const DEFAULT_AGENT = "admin-general";
 export const DEFAULT_MODEL = "openrouter/openrouter/free";

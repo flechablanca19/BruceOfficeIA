@@ -1,6 +1,6 @@
 # Agentes — BruceOfficeV1.0
 
-El equipo está formado por **9 agentes** definidos en `agents/*.md`. Cada archivo
+El equipo está formado por **13 agentes** definidos en `agents/*.md`. Cada archivo
 tiene front-matter compatible con OpenCode (`description`, `mode`, `model`,
 `steps`, `color`, `permissions`) seguido del system prompt operativo. El nombre
 del agente es el del archivo (sin `.md`). El `admin-general` es el único
@@ -22,13 +22,19 @@ sincronizados con `agents/*.md` (`cp agents/*.md ~/.config/opencode/agents/`).
 | `soceng-engineer` | Ingeniero en Ingeniería Social y OSINT | subagent | OSINT, superficie de exposición humana, campañas controladas de concienciación |
 | `report-engineer` | Ingeniero en Reportes de Ciberseguridad | subagent | Informes ejecutivos/técnicos, métricas CVSS, exportación Markdown/PDF/HTML |
 | `prompt-engineer` | Ingeniero en Prompts y Optimización de Agentes | subagent | Auditoría y mejora de system prompts, plantillas y flujos de razonamiento |
+| `forensic-engineer` | Ingeniero en Informática Forense (DFIR) | subagent | Adquisición/preservación de evidencia, cadena de custodia, timeline y artefactos |
+| `ir-engineer` | Ingeniero en Respuesta a Incidentes | subagent | Triage, contención, erradicación, recuperación y lecciones aprendidas |
+| `cloud-engineer` | Ingeniero en Cloud (AWS/Azure/GCP) | subagent | Arquitectura cloud, IAM, redes, IaC, CSPM y hardening |
+| `malware-analyst` | Analista de Malware | subagent | Análisis estático/dinámico aislado, IOCs, YARA/Sigma y MITRE ATT&CK |
 
 ## 2. Reglas críticas (todas las delegaciones)
 
 1. **Human-in-the-Loop:** ninguna acción activa, destructiva o instalación global se
    ejecuta sin plan presentado y aprobación explícita del Operador.
-2. **Alcance estricto:** `pentester` y `soceng-engineer` solo operan sobre activos
-   autorizados y dentro de `assets`.
+2. **Alcance estricto:** `pentester`, `soceng-engineer`, `forensic-engineer`,
+   `ir-engineer`, `cloud-engineer` y `malware-analyst` solo operan sobre activos,
+   cuentas o evidencia autorizados y dentro de `assets`; la evidencia original
+   nunca se modifica y el malware solo se analiza en entorno aislado.
 3. **Credenciales:** prohibido escribir contraseñas, tokens o llaves privadas en
    logs, reportes, tablas o archivos versionados.
 4. **Trazabilidad:** todo hallazgo validado se registra en SQLite (`findings`) antes
@@ -37,7 +43,7 @@ sincronizados con `agents/*.md` (`cp agents/*.md ~/.config/opencode/agents/`).
 
 ## 3. Flujo de delegación
 
-![Organigrama del equipo: el Operador se comunica con admin-general, que delega en ocho especialistas](assets/diagrams/agent-team.svg)
+![Organigrama del equipo: el Operador se comunica con admin-general, que delega en doce especialistas](assets/diagrams/agent-team.svg)
 
 *`admin-general` es el único canal con el Operador. Los especialistas tienen
 `permissions` que deniegan la delegación en subagentes (no hay delegación
@@ -77,6 +83,10 @@ Operador.
 | `soceng-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
 | `report-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
 | `prompt-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `forensic-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `ir-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `cloud-engineer` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
+| `malware-analyst` | 100 | deny | shell, edit, read/glob/grep, web, skill, external_directory |
 
 Los directorios externos permitidos son `/tmp/opencode/**` y
 `~/.config/opencode/**` (laboratorio y agentes instalados). Cualquier otro acceso

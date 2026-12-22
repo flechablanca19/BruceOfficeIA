@@ -12,8 +12,8 @@ OUT = Path(__file__).resolve().parent.parent / "diagrams"
 
 
 def agent_team() -> str:
-    w, h = 1600, 900
-    s = [doc(w, h, "EQUIPO · ORQUESTACIÓN", "9 agentes, un único interlocutor con el Operador",
+    w, h = 1600, 1080
+    s = [doc(w, h, "EQUIPO · ORQUESTACIÓN", "13 agentes, un único interlocutor con el Operador",
              "admin-general planifica, delega por especialidad y consolida resultados; cada especialista declara herramientas mínimas.",
              "DIAGRAMA · AGENTS", "docs/assets/diagrams/agent-team.svg")]
     # Operator
@@ -71,6 +71,18 @@ def agent_team() -> str:
         ("prompt-engineer", "PRM", "indigo", "Ingeniero en Prompts y Optimización de Agentes",
          "Auditoría de system prompts", "plantillas y flujos de razonamiento",
          ["file-read", "file-write"]),
+        ("forensic-engineer", "FOR", "slate", "Ingeniero en Informática Forense (DFIR)",
+         "Evidencia digital · cadena de custodia", "timeline · artefactos · SHA-256",
+         ["shell-exec", "file-read", "sha256"]),
+        ("ir-engineer", "IR", "red", "Ingeniero en Respuesta a Incidentes",
+         "Triage · contención · erradicación", "recuperación · lecciones aprendidas",
+         ["shell-exec", "file-read", "file-write"]),
+        ("cloud-engineer", "CLD", "cyan", "Ingeniero en Cloud (AWS/Azure/GCP)",
+         "Arquitectura cloud · IAM · redes", "IaC · CSPM · hardening",
+         ["shell-exec", "file-read", "file-write"]),
+        ("malware-analyst", "MAL", "amber", "Analista de Malware",
+         "Análisis aislado · IOCs · YARA/Sigma", "MITRE ATT&CK · TTPs",
+         ["yara", "sandbox", "file-read"]),
     ]
     cw, gap = 350, 36
     for i, (name, mono, col, role, l1, l2, tools) in enumerate(agents):
@@ -90,13 +102,19 @@ def agent_team() -> str:
             svg, tw = chip(tx, y + 134, tool, "#F8FAFC", MUTED, size=8.6, padx=7, h=20, mono=True, stroke=SOFT)
             s.append(svg)
             tx += tw + 5
-        if name in ("pentester", "soceng-engineer"):
-            badge = "AUTH" if name == "pentester" else "PASIVO"
-            bcol = COLORS["red"] if name == "pentester" else COLORS["lime"]
-            btint = TINTS["red"] if name == "pentester" else TINTS["lime"]
-            svg, bw = chip(x + cw - 16 - chip_w(badge, 8.6, 7), y + 16, badge, btint, bcol, size=8.6, padx=7, h=20)
+        badges = {
+            "pentester": ("AUTH", "red"),
+            "soceng-engineer": ("PASIVO", "lime"),
+            "forensic-engineer": ("EVIDENCIA", "amber"),
+            "ir-engineer": ("HITL", "red"),
+            "cloud-engineer": ("AUTH", "red"),
+            "malware-analyst": ("AISLADO", "purple"),
+        }
+        if name in badges:
+            badge, bkey = badges[name]
+            svg, bw = chip(x + cw - 16 - chip_w(badge, 8.6, 7), y + 16, badge, TINTS[bkey], COLORS[bkey], size=8.6, padx=7, h=20)
             s.append(svg)
-    s.append(t(46, 838, "Mínimo privilegio: cada agente declara solo las herramientas que necesita. "
+    s.append(t(46, h - 62, "Mínimo privilegio: cada agente declara solo las herramientas que necesita. "
                         "Reglas comunes: HITL · alcance estricto · secretos fuera del repo · trazabilidad en SQLite.",
                size=10.5, fill=FAINT))
     s.append(close_svg(w, h, "docs/assets/diagrams/agent-team.svg", "BruceOfficeV1.0 · Agentes"))

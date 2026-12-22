@@ -29,7 +29,7 @@ fuentes abiertas (OSINT pasivo) e informes reproducibles en Markdown y PDF.
 ```text
 BruceOfficeV1.0/
 ├── .github/workflows/      # CI (quality.sh en Python 3.11/3.13)
-├── agents/                 # System prompts de los 9 agentes (ver docs/AGENTS.md)
+├── agents/                 # System prompts de los 13 agentes (ver docs/AGENTS.md)
 ├── bridge/                 # Puente OpenAI-compatible OpenWebUI ↔ OpenCode (Node.js)
 ├── config/                 # Configuración local (layout Pixel Office; secretos ignorados)
 ├── db/
@@ -83,7 +83,7 @@ Catálogo completo en [`SCRIPTS.md`](SCRIPTS.md).
 
 ### 4.3 Agentes (`agents/` + `templates/`)
 
-Nueve definiciones de agente en Markdown con front-matter compatible con
+Trece definiciones de agente en Markdown con front-matter compatible con
 OpenCode (`description`, `mode`, `model`, `steps`, `color`, `permissions`) y
 reglas operativas. El `admin-general` es el único interlocutor con el Operador y
 delega según especialidad. Ver [`AGENTS.md`](AGENTS.md).
